@@ -22,6 +22,7 @@
     "db:studio": "prisma studio",
     "art:generate": "tsx scripts/generate-product-art.ts",
     "reels:compress": "node scripts/compress-reels.mjs",
+    "products:reels": "tsx scripts/add-reel-products.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

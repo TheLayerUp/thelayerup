@@ -18,6 +18,7 @@ import { getSession } from "@/server/session";
 import { getProductBySlug, getRelatedProducts } from "@/server/queries/catalog";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { site } from "@/config/site";
+import { isVideoUrl } from "@/lib/media";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   return {
     title: product.name,
     description: product.description.slice(0, 160),
-    openGraph: { images: product.imageUrls.slice(0, 1) },
+    openGraph: { images: [product.coverImage] },
   };
 }
 
@@ -53,7 +54,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
     "@type": "Product",
     name: product.name,
     description: product.description,
-    image: product.imageUrls.map((u) => new URL(u, site.url).toString()),
+    image: product.imageUrls.filter((u) => !isVideoUrl(u)).map((u) => new URL(u, site.url).toString()),
     sku: product.id,
     brand: { "@type": "Brand", name: site.name },
     offers: {
@@ -103,7 +104,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div className="space-y-3 lg:sticky lg:top-28 lg:self-start">
           <ProductGallery images={product.imageUrls} name={product.name} />
-          {product.modelUrl && <ModelViewer src={product.modelUrl} name={product.name} poster={product.imageUrls[0]} />}
+          {product.modelUrl && <ModelViewer src={product.modelUrl} name={product.name} poster={product.coverImage} />}
         </div>
 
         <div>
@@ -156,7 +157,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                   name: product.name,
                   nameHi: product.nameHi,
                   price: product.price,
-                  image: product.imageUrls[0],
+                  image: product.coverImage,
                   maxStock: product.stock,
                 }}
               />

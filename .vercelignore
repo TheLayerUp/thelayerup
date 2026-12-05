@@ -1,0 +1,16 @@
+node_modules/
+.git/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+.pglite/
+.dev-outbox/
+media-src/
+playwright-report/
+test-results/
+coverage/
+.claude/
+.vscode/
+*.log

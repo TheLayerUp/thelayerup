@@ -63,7 +63,7 @@ services — Server Actions are the backend. External dependencies are PostgreSQ
 │   │   ├── queries/            Cached reads ("use cache" + cacheTag): catalog
 │   │   ├── services/           Business logic: orders (pricing, creation, markOrderPaid)
 │   │   ├── payments/           Razorpay client + signature verification (+ tests)
-│   │   ├── shipping/           Shiprocket API helpers (not wired yet)
+│   │   ├── shipping/           Shiprocket API: serviceability, booking/AWB, labels, tracking
 │   │   ├── security/           Rate limiting
 │   │   ├── auth.ts             Auth.js configuration
 │   │   ├── session.ts          getSession / requireUser / requireAdmin / assertAdmin

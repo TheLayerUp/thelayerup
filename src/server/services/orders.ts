@@ -6,6 +6,7 @@ import { prisma } from "@/server/db";
 import { shippingFor, site } from "@/config/site";
 import { couponDiscount, couponProblem } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
+import { photoOnly } from "@/lib/media";
 import { notifyStore, sendOrderConfirmation } from "@/server/email";
 import { rewardReferrer } from "@/server/services/referrals";
 import type { CheckoutInput } from "@/lib/validators";
@@ -42,7 +43,7 @@ export async function priceCart(
   const ids = [...new Set(items.map((i) => i.productId))];
   const products = await prisma.product.findMany({
     where: { id: { in: ids } },
-    include: { images: { orderBy: { displayOrder: "asc" }, take: 1 } },
+    include: { images: { where: photoOnly, orderBy: { displayOrder: "asc" }, take: 1 } },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
 

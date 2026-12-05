@@ -7,7 +7,17 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 
-export type ReelTile = { key: string; href: string; label: string; image: string; video?: string };
+import { useReelPlayer, type PlayableReel } from "./ReelPlayer";
+
+export type ReelTile = {
+  key: string;
+  href: string;
+  label: string;
+  image: string;
+  video?: string;
+  /** Full reel to play on-site when the tile is clicked (instead of following `href`). */
+  play?: PlayableReel;
+};
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string };
 
@@ -80,6 +90,7 @@ function Squiggle({ className }: { className?: string }) {
  */
 export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
   const t = useT();
+  const { open, player, isOpen: playerOpen } = useReelPlayer();
   // Repeat the list so there are always hidden cards either side for the loop to wrap through.
   const cards = useMemo(() => {
     let out = tiles;
@@ -113,11 +124,11 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
   }, []);
 
   useEffect(() => {
-    if (!inView || hovered || dragging || n < 2) return;
+    if (!inView || hovered || dragging || playerOpen || n < 2) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setTimeout(() => setActive((a) => mod(a + 1, n)), AUTO_MS);
     return () => clearTimeout(id);
-  }, [active, inView, hovered, dragging, n]);
+  }, [active, inView, hovered, dragging, playerOpen, n]);
 
   if (n === 0) return null;
 
@@ -232,6 +243,9 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
                   if (!focused) {
                     e.preventDefault();
                     go(offset);
+                  } else if (tile.play) {
+                    e.preventDefault();
+                    open(tile.play);
                   }
                 }}
                 className="group block"
@@ -246,7 +260,7 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
                   )}
                 >
                   {tile.video ? (
-                    <CardVideo src={tile.video} poster={tile.image} play={focused && inView} />
+                    <CardVideo src={tile.video} poster={tile.image} play={focused && inView && !playerOpen} />
                   ) : (
                     <Image
                       src={tile.image}
@@ -335,6 +349,7 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
           </div>
         </>
       )}
+      {player}
     </div>
   );
 }

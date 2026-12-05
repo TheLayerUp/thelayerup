@@ -1,79 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Boxes, Heart, Leaf, ShieldCheck, Star, Truck } from "lucide-react";
 import { site } from "@/config/site";
 import { reels } from "@/config/showcase";
 import { cn } from "@/lib/utils";
+import { videoPoster } from "@/lib/media";
 import type { ProductCardData } from "@/server/queries/catalog";
-import LazyVideo from "./LazyVideo";
 import ReelCarousel, { type ReelTile } from "./ReelCarousel";
+import ReelStrip from "./ReelStrip";
 import { T } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 
 type Tile = ReelTile;
-
-function fileName(label: string, video: boolean) {
-  const base = label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 14)
-    .replace(/-$/, "");
-  return `${base}.${video ? "mov" : "stl"}`;
-}
-
-/** Phone-sized "app window" used in the drifting strip on phones and tablets. */
-function Window({
-  tile,
-  className,
-  priority,
-  delay = 0,
-}: {
-  tile: Tile;
-  className?: string;
-  priority?: boolean;
-  /** Offsets the print timelapse so the windows don't all print in sync. */
-  delay?: number;
-}) {
-  return (
-    <Link href={tile.href} className={cn("group block", className)}>
-      <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-[0_18px_40px_-18px_rgb(var(--foreground)/0.35)] transition-transform duration-300 group-hover:-translate-y-1">
-        <div className="flex items-center gap-1.5 border-b border-border bg-surface-2/60 px-2.5 py-1.5" aria-hidden>
-          <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
-          <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
-          <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-        </div>
-        <div className="relative aspect-[4/5] bg-surface-2">
-          {tile.video ? (
-            <LazyVideo src={tile.video} poster={tile.image} className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            // No clip yet: play a CSS "print timelapse" of the product photo instead.
-            <>
-              <div className="animate-timelapse absolute inset-0" style={{ animationDelay: `${delay}s` }}>
-                <Image
-                  src={tile.image}
-                  alt={tile.label}
-                  fill
-                  priority={priority}
-                  sizes="208px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <span
-                className="animate-timelapse-nozzle absolute inset-x-0 h-[3px] -translate-y-1/2 bg-primary shadow-[0_0_12px_2px_rgb(var(--primary)/0.7)]"
-                style={{ animationDelay: `${delay}s` }}
-                aria-hidden
-              />
-            </>
-          )}
-        </div>
-      </div>
-      <p className="mt-2 truncate text-center font-mono text-[11px] text-muted-foreground">
-        {fileName(tile.label, Boolean(tile.video))}
-      </p>
-    </Link>
-  );
-}
 
 /** Warm, brand-adjacent fills for the avatar stack. */
 const avatarTones = ["bg-[#c2410c]", "bg-[#0f766e]", "bg-[#7c3aed]", "bg-[#b45309]"];
@@ -112,7 +49,14 @@ function TrustStrip() {
   );
 }
 
-export default function HeroSection({ products }: { products: ProductCardData[] }) {
+export default function HeroSection({
+  products,
+  liveReelProducts = [],
+}: {
+  products: ProductCardData[];
+  /** Reel product slugs that are live; their reels link to the product page. */
+  liveReelProducts?: string[];
+}) {
   const productTiles: Tile[] = products.map((p) => ({
     key: p.id,
     href: `/products/${p.slug}`,
@@ -121,13 +65,25 @@ export default function HeroSection({ products }: { products: ProductCardData[] 
   }));
   // Real Instagram clips take over the carousel once they're added to showcase.ts.
   const deskTiles: Tile[] = reels.length
-    ? reels.map((r, i) => ({
-        key: `reel-${i}`,
-        href: r.href ?? "/products",
-        label: r.caption,
-        image: r.poster,
-        video: r.video,
-      }))
+    ? reels.map((r, i) => {
+        const productHref = r.product && liveReelProducts.includes(r.product) ? `/products/${r.product}` : undefined;
+        return {
+          key: `reel-${i}`,
+          href: productHref ?? r.instagram,
+          label: r.caption,
+          image: r.poster,
+          video: r.video,
+          play: r.full
+            ? {
+                src: r.full,
+                poster: videoPoster(r.full) ?? r.poster,
+                caption: r.caption,
+                productHref,
+                instagram: r.instagram,
+              }
+            : undefined,
+        };
+      })
     : productTiles;
 
   return (
@@ -226,21 +182,7 @@ export default function HeroSection({ products }: { products: ProductCardData[] 
       </div>
 
       {/* Phones & tablets: a gently drifting strip */}
-      {deskTiles.length > 0 && (
-        <div className="relative pb-8 lg:hidden">
-          <div className="animate-marquee flex w-max gap-4 px-2 [animation-duration:45s]">
-            {[...deskTiles, ...deskTiles].map((t, i) => (
-              <Window
-                key={`${t.key}-${i}`}
-                tile={t}
-                priority={i < 2}
-                delay={-i * 1.3}
-                className={cn("w-36 shrink-0 sm:w-44", i % 2 ? "rotate-2" : "-rotate-2")}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {deskTiles.length > 0 && <ReelStrip tiles={deskTiles} />}
 
       <div className="lg:mt-6">
         <TrustStrip />

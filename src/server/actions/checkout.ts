@@ -35,12 +35,35 @@ export type StartCheckoutResult =
     }
   | { ok: false; error: string; errors?: Record<string, string>; priced?: PricedCart };
 
+/**
+ * Who the order belongs to. Signed-in shoppers use their account; guests (most
+ * Instagram buyers) give an email, and the order is filed under a passwordless
+ * customer for it. They can set a password later with "Forgot password", which
+ * proves they own the inbox before any order history is shown.
+ */
+async function resolveBuyer(
+  guestEmail: string | undefined,
+  fullName: string,
+  locale: string
+): Promise<{ userId: string; email: string; guest: boolean } | null> {
+  const session = await getSession();
+  if (session?.user?.id && session.user.email) {
+    await prisma.user.update({ where: { id: session.user.id }, data: { locale } });
+    return { userId: session.user.id, email: session.user.email, guest: false };
+  }
+  if (!guestEmail) return null;
+  const user = await prisma.user.upsert({
+    where: { email: guestEmail },
+    // Never touch an existing account's details from an unauthenticated request.
+    update: {},
+    create: { email: guestEmail, name: fullName, locale },
+  });
+  return { userId: user.id, email: user.email, guest: true };
+}
+
 export async function startCheckout(input: CheckoutInput): Promise<StartCheckoutResult> {
   const session = await getSession();
-  if (!session?.user?.id || !session.user.email) {
-    return { ok: false, error: "Please sign in to continue." };
-  }
-  if (!(await rateLimit("checkout", session.user.id))) {
+  if (!(await rateLimit("checkout", session?.user?.id))) {
     return { ok: false, error: RATE_LIMITED };
   }
   const parsed = checkoutSchema.safeParse(input);
@@ -50,6 +73,9 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     return { ok: false, error: "Please fix the highlighted fields.", errors };
   }
   const data = parsed.data;
+  if (!session?.user?.id && !data.email) {
+    return { ok: false, error: "Please fix the highlighted fields.", errors: { email: "Enter your email" } };
+  }
   const cod = data.paymentMethod === "COD";
   if (!cod && !razorpayEnabled && !testPaymentsEnabled) {
     return { ok: false, error: "Online payments are temporarily unavailable. Please try again shortly." };
@@ -78,20 +104,22 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     };
   }
 
-  const userId = session.user.id;
-  if (data.saveAddress) {
+  const buyer = await resolveBuyer(data.email, data.address.fullName, data.locale);
+  if (!buyer) return { ok: false, error: "Please enter your email." };
+  const { userId } = buyer;
+  // Guests can't see saved addresses, so there's nothing to save them into.
+  if (data.saveAddress && !buyer.guest) {
     const count = await prisma.address.count({ where: { userId } });
     await prisma.address.create({
       data: { ...data.address, line2: data.address.line2 || null, userId, isDefault: count === 0 },
     });
   }
 
-  await prisma.user.update({ where: { id: userId }, data: { locale: data.locale } });
-  const order = await createPendingOrder(userId, session.user.email, data, priced, codFee);
+  const order = await createPendingOrder(userId, buyer.email, data, priced, codFee);
 
   const prefill = {
     name: data.address.fullName,
-    email: session.user.email,
+    email: buyer.email,
     // Razorpay only prefills the contact field when it includes the country code.
     contact: `+91${data.address.phone}`,
   };
@@ -135,13 +163,14 @@ const confirmSchema = z.object({
 export async function confirmRazorpayPayment(
   input: z.infer<typeof confirmSchema>
 ): Promise<{ ok: true; orderNumber: string } | { ok: false; error: string }> {
-  const session = await getSession();
   const parsed = confirmSchema.safeParse(input);
-  if (!session?.user?.id || !parsed.success) return { ok: false, error: "Invalid request" };
+  if (!parsed.success) return { ok: false, error: "Invalid request" };
   const p = parsed.data;
 
+  // No session check: guests pay too. The Razorpay signature below can only be
+  // produced by Razorpay for this exact order, so it is the proof of payment.
   const order = await prisma.order.findFirst({
-    where: { id: p.orderId, userId: session.user.id, razorpayOrderId: p.razorpay_order_id },
+    where: { id: p.orderId, razorpayOrderId: p.razorpay_order_id },
   });
   if (!order) return { ok: false, error: "Order not found" };
 
@@ -159,11 +188,10 @@ export async function confirmRazorpayPayment(
 export async function confirmTestPayment(
   orderId: string
 ): Promise<{ ok: true; orderNumber: string } | { ok: false; error: string }> {
+  // Never available in production (see testPaymentsEnabled), so guests may use it too.
   if (!testPaymentsEnabled) return { ok: false, error: "Test payments are disabled." };
-  const session = await getSession();
-  if (!session?.user?.id) return { ok: false, error: "Please sign in." };
 
-  const order = await prisma.order.findFirst({ where: { id: orderId, userId: session.user.id } });
+  const order = await prisma.order.findFirst({ where: { id: orderId } });
   if (!order) return { ok: false, error: "Order not found" };
 
   await markOrderPaid(order.id, { method: "TEST" });

@@ -8,6 +8,7 @@ import { PLACEHOLDER_IMAGE } from "@/server/queries/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
+import { photoOnly } from "@/lib/media";
 
 export const metadata = { title: "Products" };
 
@@ -17,7 +18,7 @@ export default async function AdminProducts() {
     orderBy: [{ isActive: "desc" }, { createdAt: "desc" }],
     include: {
       category: { select: { name: true } },
-      images: { take: 1, orderBy: { displayOrder: "asc" } },
+      images: { where: photoOnly, take: 1, orderBy: { displayOrder: "asc" } },
       _count: { select: { orderItems: true } },
     },
   });

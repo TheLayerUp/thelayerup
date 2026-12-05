@@ -167,7 +167,7 @@ export default function ProductForm({
       </section>
 
       <section className="rounded-3xl border border-border bg-surface p-6">
-        <Label htmlFor="imageUrls">Image URLs (one per line, first is the cover)</Label>
+        <Label htmlFor="imageUrls">Photos &amp; videos (one per line)</Label>
         <Textarea
           id="imageUrls"
           name="imageUrls"
@@ -177,7 +177,8 @@ export default function ProductForm({
           error={e.imageUrls}
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Paste Cloudinary or other hosted image links, or paths under /public. Direct uploads are on the roadmap.
+          Paste Cloudinary or other hosted links, or paths under /public. Links ending in .mp4 or .webm play as videos
+          in the gallery; the first photo is the cover. Direct uploads are on the roadmap.
         </p>
         <div className="mt-5">
           <Label htmlFor="modelUrl">3D model (optional)</Label>

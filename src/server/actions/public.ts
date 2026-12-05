@@ -113,7 +113,12 @@ export async function registerUser(_: FormState, formData: FormData): Promise<Fo
 
   const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   if (existing) {
-    return { ok: false, errors: { email: "An account with this email already exists. Try signing in." } };
+    // Guest checkouts create a passwordless customer. They claim it through the reset email,
+    // which proves they own the inbox before any order history is shown.
+    const email = existing.passwordHash
+      ? "An account with this email already exists. Try signing in."
+      : "You've ordered with this email before. Use “Forgot password” to set a password and see your orders.";
+    return { ok: false, errors: { email } };
   }
   const user = await prisma.user.create({
     data: {

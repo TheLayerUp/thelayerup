@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     description: site.description,
     images: ["/images/logo.png"],
   },
-  icons: { icon: "/images/logo.png", apple: "/images/logo.png" },
+  icons: { apple: "/images/logo.png" },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
 };
 

@@ -23,6 +23,8 @@ import { cn, formatPrice } from "@/lib/utils";
 type SavedAddress = AddressInput & { id: string; line2: string };
 
 interface Props {
+  /** Not signed in: ask for an email instead of using the account's. */
+  guest: boolean;
   addresses: SavedAddress[];
   defaultName: string;
   mode: "razorpay" | "test" | "disabled";
@@ -61,7 +63,7 @@ const emptyAddress = (name: string): AddressInput => ({
   pincode: "",
 });
 
-export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
+export default function CheckoutForm({ guest, addresses, defaultName, mode }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { items, replaceItems, clearCart } = useCartStore();
@@ -70,6 +72,7 @@ export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
   const [address, setAddress] = useState<AddressInput>(emptyAddress(defaultName));
   const [saveAddress, setSaveAddress] = useState(addresses.length === 0);
   const [notes, setNotes] = useState("");
+  const [email, setEmail] = useState("");
   const t = useT();
   const loc = useLocalized();
   const { lang } = useLang();
@@ -152,7 +155,9 @@ export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
   async function finish(orderNumber: string) {
     setPlaced(true);
     clearCart();
-    router.push(`/checkout/success?order=${orderNumber}`);
+    // Guests have no session, so the success page finds the order by number + email (like /track).
+    const who = guest ? `&email=${encodeURIComponent(email.trim().toLowerCase())}` : "";
+    router.push(`/checkout/success?order=${orderNumber}${who}`);
   }
 
   async function onPay() {
@@ -165,7 +170,8 @@ export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
         items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
         couponCode: coupon,
         notes: notes || undefined,
-        saveAddress: selectedAddress === "new" && saveAddress,
+        saveAddress: !guest && selectedAddress === "new" && saveAddress,
+        email: guest ? email.trim() : undefined,
         paymentMethod: useCod ? "COD" : "ONLINE",
         // Order emails exist in English and Hindi; Tamil shoppers get English.
         locale: lang === "hi" ? "hi" : "en",
@@ -242,6 +248,33 @@ export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
               without charging. This mode is disabled in production.
             </p>
           </div>
+        )}
+
+        {guest && (
+          <section className="rounded-3xl border border-border bg-surface p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-semibold">{t("co.contact")}</h2>
+              <Link
+                href="/login?callbackUrl=%2Fcheckout"
+                className="text-sm font-medium text-primary-strong underline-offset-4 hover:underline"
+              >
+                {t("co.signIn")}
+              </Link>
+            </div>
+            <div className="mt-4">
+              <Label htmlFor="email">{t("co.email")}</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={errors.email}
+              />
+              <p className="mt-1.5 text-xs text-muted-foreground">{t("co.emailHint")}</p>
+            </div>
+          </section>
         )}
 
         <section className="rounded-3xl border border-border bg-surface p-6">
@@ -366,15 +399,17 @@ export default function CheckoutForm({ addresses, defaultName, mode }: Props) {
                   ))}
                 </Select>
               </div>
-              <label className="flex items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
-                <input
-                  type="checkbox"
-                  checked={saveAddress}
-                  onChange={(e) => setSaveAddress(e.target.checked)}
-                  className="accent-primary"
-                />
-                {t("co.saveAddress")}
-              </label>
+              {!guest && (
+                <label className="flex items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={saveAddress}
+                    onChange={(e) => setSaveAddress(e.target.checked)}
+                    className="accent-primary"
+                  />
+                  {t("co.saveAddress")}
+                </label>
+              )}
             </div>
           )}
         </section>

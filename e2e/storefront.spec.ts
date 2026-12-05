@@ -48,8 +48,8 @@ test.describe("storefront", () => {
     expect(res.headers()["x-powered-by"]).toBeUndefined();
   });
 
-  test("checkout requires sign-in", async ({ page }) => {
+  test("checkout is open to guests", async ({ page }) => {
     await page.goto("/checkout");
-    await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fcheckout/);
+    await expect(page).toHaveURL(/\/checkout$/);
   });
 });

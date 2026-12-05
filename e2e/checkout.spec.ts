@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, fillAddress, login, pay, randomPassword, register, uniqueEmail } from "./helpers";
+import { ADMIN, fillAddress, login, pay, randomPassword, register, resetRateLimits, uniqueEmail } from "./helpers";
 
 /**
  * The money path, end to end: a customer buys with a coupon, the admin ships
@@ -65,6 +65,45 @@ test("purchase → fulfil → track → review", async ({ browser }) => {
   await customer.getByPlaceholder(/What did you like/).fill("Crisp print, lovely colour — exactly as pictured.");
   await customer.getByRole("button", { name: "Submit review" }).click();
   await expect(customer.getByText("Thanks for your review!")).toBeVisible();
+});
+
+/**
+ * The Instagram path: a shopper on a phone taps a product link and buys without
+ * creating an account. Their email is the only identity, and the success page
+ * must not expose the address (the link carries just order number + email).
+ */
+test("guest buys without an account @mobile", async ({ page }) => {
+  const email = uniqueEmail("guest");
+  await page.goto("/products/ripple-bud-vase");
+  await page.getByRole("button", { name: "Buy now" }).click();
+
+  // No sign-in wall: straight to checkout.
+  await page.waitForURL("**/checkout");
+  await expect(page.getByRole("link", { name: "Have an account? Sign in" })).toBeVisible();
+  await expect(page.getByText("Save this address for next time")).toHaveCount(0);
+
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByLabel("Full name").fill("Insta Guest");
+  await fillAddress(page);
+
+  const orderNumber = await pay(page);
+  await expect(page.getByRole("heading", { name: "Thank you, Insta!" })).toBeVisible();
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByText("Anna Nagar")).toHaveCount(0);
+
+  // The same email can't be registered over the guest's orders; it must go through the reset email.
+  // (Sign-up is limited to 5 an hour per IP, and the suite registers many accounts.)
+  await resetRateLimits();
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Insta Guest");
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByLabel("Password").fill(randomPassword());
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(/Use “Forgot password”/)).toBeVisible();
+
+  // And the order is trackable as before.
+  await page.goto(`/track?order=${orderNumber}&email=${encodeURIComponent(email)}`);
+  await expect(page.getByText(orderNumber).first()).toBeVisible();
 });
 
 test("a customer cannot open the admin area", async ({ page }) => {

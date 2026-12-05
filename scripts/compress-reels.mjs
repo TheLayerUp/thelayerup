@@ -9,6 +9,11 @@
 // and <slug>.webp (poster; `poster` = seconds into the finished clip), cropped to
 // the hero's 4:5 windows. Several segments are joined in order, so dark or
 // talking-head stretches in the middle of a reel can be skipped.
+//
+// Also writes the whole reel for the on-site player and product pages:
+// public/media/reels/<slug>-full.mp4 (H.264 720×1280 with sound, a few MB),
+// <slug>-full.webp (its poster) and public/images/products/<slug>.webp
+// (a square product photo taken at the same moment). Pass --no-full to skip.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, statSync } from "node:fs";
@@ -27,7 +32,8 @@ const CLIPS = [
   },
   { src: "Wavy Clock.mp4", slug: "wavy-clock", segments: [[14, 20]] },
   { src: "gopuram.mov", slug: "gopuram-glow", segments: [[11, 18]] },
-  { src: "lamp.mov", slug: "swirl-lamp", segments: [[17, 23.5]] },
+  // photoX: where the square product photo is cropped from, 0 = left edge, 1 = right (default 0.5).
+  { src: "lamp.mov", slug: "swirl-lamp", segments: [[17, 23.5]], photoX: 0.8 },
   { src: "order001.mov", slug: "name-sign", segments: [[23.4, 26.2]], poster: 1.5 },
 ];
 
@@ -35,6 +41,8 @@ const root = process.cwd();
 const inDir = path.join(root, "media-src", "reels");
 const outDir = path.join(root, "public", "media", "reels");
 mkdirSync(outDir, { recursive: true });
+const photoDir = path.join(root, "public", "images", "products");
+const withFull = !process.argv.includes("--no-full");
 
 // Centre-crop any frame to 4:5, then scale to 540 px wide.
 const crop = "crop='min(iw,ih*4/5)':'min(ih,iw*5/4)',scale=540:-2";
@@ -105,4 +113,86 @@ for (const c of CLIPS) {
   console.log(
     `${c.slug}: ${(statSync(mp4).size / 1024).toFixed(0)} KB video, ${(statSync(webp).size / 1024).toFixed(0)} KB poster`
   );
+
+  if (!withFull) continue;
+  // Moment in the original reel that the hero poster shows (`poster` counts through the
+  // joined segments); reused for the full poster and product photo.
+  let t = c.poster ?? 0.5;
+  let still = c.segments[0][0] + t;
+  for (const [from, to] of c.segments) {
+    if (t <= to - from) {
+      still = from + t;
+      break;
+    }
+    t -= to - from;
+  }
+  const photoX = c.photoX ?? 0.5;
+  const full = path.join(outDir, `${c.slug}-full.mp4`);
+  const fullPoster = path.join(outDir, `${c.slug}-full.webp`);
+  const photo = path.join(photoDir, `${c.slug}.webp`);
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-i",
+    input,
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0?",
+    "-vf",
+    "scale=720:-2,fps=30,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "slow",
+    "-crf",
+    "27",
+    "-profile:v",
+    "high",
+    "-maxrate",
+    "2000k",
+    "-bufsize",
+    "4000k",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "96k",
+    "-movflags",
+    "+faststart",
+    full,
+  ]);
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-ss",
+    String(still),
+    "-i",
+    input,
+    "-frames:v",
+    "1",
+    "-vf",
+    "scale=720:-2",
+    "-quality",
+    "78",
+    fullPoster,
+  ]);
+  execFileSync("ffmpeg", [
+    "-y",
+    "-loglevel",
+    "error",
+    "-ss",
+    String(still),
+    "-i",
+    input,
+    "-frames:v",
+    "1",
+    "-vf",
+    `crop='min(iw,ih)':'min(iw,ih)':'(iw-min(iw,ih))*${photoX}':'(ih-min(iw,ih))/2',scale=1080:1080`,
+    "-quality",
+    "82",
+    photo,
+  ]);
+  console.log(`${c.slug}: ${(statSync(full).size / 1048576).toFixed(1)} MB full video`);
 }

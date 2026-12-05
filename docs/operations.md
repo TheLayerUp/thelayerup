@@ -13,6 +13,14 @@ For whoever runs the shop day to day.
 5. **Requests**: reply to custom print requests (use *Reply by email*), record the quote and status.
 6. **Low stock** card: reprint or update stock in *Products*.
 
+## Guest checkout
+
+Shoppers don't need an account to buy (most arrive from Instagram on a phone). They give an email at
+checkout; the order is filed under a passwordless customer for that email, so it still shows in
+*Orders* as normal. If they later want an account, they use **Forgot password** on the login page
+with the same email: that sets a password and shows all their past orders. Guests track orders at
+`/track` with the order number and email.
+
 ## Order statuses
 
 | Status | Meaning | Who sets it |
@@ -37,7 +45,9 @@ For whoever runs the shop day to day.
 
 - **Add:** *Products → Add product*. Images: paste one URL per line (first is the cover). Allowed:
   paths under `/public` or `https` links on allowed hosts (Cloudinary etc. — see
-  `src/config/images.ts`).
+  `src/config/images.ts`). A line ending in `.mp4`/`.webm` is a video: it plays in the product gallery
+  (poster: the same path as `.webp` under `/public`, Cloudinary's `.jpg` frame otherwise), and the
+  first photo, not the video, is the cover.
 - **Hide:** *Archive* (keeps order history intact). Untick *Live on store* to hide without archiving.
 - **Feature on homepage:** tick *Featured*.
 - Changes appear on the storefront immediately.

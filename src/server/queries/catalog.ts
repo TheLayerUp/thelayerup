@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/db";
+import { firstImage, photoOnly } from "@/lib/media";
 
 export const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 const NEW_FOR_DAYS = 30;
@@ -18,7 +19,7 @@ const cardSelect = {
   isFeatured: true,
   createdAt: true,
   category: { select: { name: true, nameHi: true, slug: true } },
-  images: { select: { url: true }, orderBy: { displayOrder: "asc" }, take: 1 },
+  images: { select: { url: true }, where: photoOnly, orderBy: { displayOrder: "asc" }, take: 1 },
 } satisfies Prisma.ProductSelect;
 
 type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
@@ -173,6 +174,7 @@ export async function getProductBySlug(slug: string) {
   return {
     ...product,
     imageUrls: product.images.length ? product.images.map((i) => i.url) : [PLACEHOLDER_IMAGE],
+    coverImage: firstImage(product.images.map((i) => i.url)) ?? PLACEHOLDER_IMAGE,
     rating: ratingAgg._avg.rating ?? 0,
     reviewCount: ratingAgg._count,
   };
@@ -295,4 +297,18 @@ export async function getWishlist(userId: string) {
   });
   const now = Date.now();
   return items.map((i) => toCard(i.product, now));
+}
+
+/** Which of these product slugs are live, so the hero player only links to real pages. */
+export async function getLiveProductSlugs(slugs: string[]) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+
+  if (slugs.length === 0) return [];
+  const rows = await prisma.product.findMany({
+    where: { isActive: true, slug: { in: slugs } },
+    select: { slug: true },
+  });
+  return rows.map((r) => r.slug);
 }

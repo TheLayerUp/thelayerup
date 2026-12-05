@@ -32,6 +32,8 @@ export const checkoutSchema = z.object({
   saveAddress: z.boolean().optional(),
   paymentMethod: z.enum(["ONLINE", "COD"]).default("ONLINE"),
   locale: z.enum(["en", "hi"]).default("en"),
+  // Guests only: where the confirmation goes. Signed-in shoppers use their account email.
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")).optional(),
 });
 
 export const registerSchema = z.object({

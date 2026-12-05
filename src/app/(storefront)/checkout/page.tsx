@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Lock } from "lucide-react";
 import { prisma } from "@/server/db";
-import { requireUser } from "@/server/session";
+import { getSession } from "@/server/session";
 import { razorpayEnabled, testPaymentsEnabled } from "@/server/payments/razorpay";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,15 +32,20 @@ export default function CheckoutPage() {
   );
 }
 
+// Guests can check out: most shoppers arrive from Instagram on a phone, and a
+// sign-up wall before paying loses them.
 async function CheckoutLoader() {
-  const user = await requireUser("/checkout");
-  const addresses = await prisma.address.findMany({
-    where: { userId: user.id },
-    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-  });
+  const user = (await getSession())?.user;
+  const addresses = user?.id
+    ? await prisma.address.findMany({
+        where: { userId: user.id },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+      })
+    : [];
 
   return (
     <CheckoutForm
+      guest={!user?.id}
       addresses={addresses.map((a) => ({
         id: a.id,
         fullName: a.fullName,
@@ -51,7 +56,7 @@ async function CheckoutLoader() {
         state: a.state,
         pincode: a.pincode,
       }))}
-      defaultName={user.name ?? ""}
+      defaultName={user?.name ?? ""}
       mode={razorpayEnabled ? "razorpay" : testPaymentsEnabled ? "test" : "disabled"}
     />
   );
