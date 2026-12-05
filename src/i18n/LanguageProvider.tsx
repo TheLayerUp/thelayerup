@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { site } from "@/config/site";
-import { formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { LANGS, dict, type Key, type Lang } from "./dict";
 
 /** Short label for the navbar button, full name for the menu, and the BCP 47 tag for <html lang>. */
@@ -70,7 +70,13 @@ export function T({ k, amount }: { k: Key; amount?: string }) {
 }
 
 /** Language picker: a small menu with English, Hindi and Tamil. */
-export function LanguageToggle({ className }: { className?: string }) {
+export function LanguageToggle({
+  className,
+  up = false,
+}: {
+  className?: string;
+  /** Open the menu upwards (footer). */ up?: boolean;
+}) {
   const { lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -107,7 +113,11 @@ export function LanguageToggle({ className }: { className?: string }) {
       {open && (
         <div
           role="menu"
-          className="animate-rise absolute top-full right-0 z-50 mt-2 min-w-36 rounded-2xl border border-border bg-background p-1 shadow-[0_12px_40px_-12px_rgb(var(--foreground)/0.3)]"
+          className={cn(
+            "animate-rise absolute right-0 z-50 min-w-36",
+            up ? "bottom-full mb-2" : "top-full mt-2",
+            "rounded-2xl border border-border bg-background p-1 shadow-[0_12px_40px_-12px_rgb(var(--foreground)/0.3)]"
+          )}
         >
           {LANGS.map((l) => (
             <button

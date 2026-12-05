@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, Search, Menu, X, Heart } from "lucide-react";
+import { ShoppingBag, Menu, X, Heart } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
-import SearchBox from "./SearchBox";
 import { cartCount, useCartStore, useHydrated } from "@/stores/cart-store";
 import { cn } from "@/lib/utils";
-import { LanguageToggle, useT } from "@/i18n/LanguageProvider";
+import { useT } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 
 const navLinks: { href: string; label: Key }[] = [
@@ -79,7 +78,7 @@ function NavLinks(props: { variant: LinkVariant; onNavigate?: () => void }) {
  * back on the slightest scroll up, so it never eats reading space.
  */
 export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }) {
-  const [panel, setPanel] = useState<"menu" | "search" | null>(null);
+  const [panel, setPanel] = useState<"menu" | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const openCart = useCartStore((s) => s.openCart);
@@ -111,7 +110,7 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
     return () => document.removeEventListener("keydown", onKey);
   }, [panel]);
 
-  const toggle = (p: "menu" | "search") => setPanel((cur) => (cur === p ? null : p));
+  const toggle = (p: "menu") => setPanel((cur) => (cur === p ? null : p));
 
   return (
     <>
@@ -157,19 +156,6 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
             </div>
 
             <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                aria-label="Search"
-                aria-expanded={panel === "search"}
-                onClick={() => toggle("search")}
-              >
-                <Search className="h-5 w-5" />
-              </Button>
-              <div className="hidden sm:block">
-                <LanguageToggle />
-              </div>
               <div className="hidden sm:block">
                 <ThemeToggle />
               </div>
@@ -180,7 +166,6 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
               >
                 <Heart className="h-5 w-5" />
               </Link>
-              <div className="hidden lg:mx-1 lg:block">{accountSlot}</div>
               <Button
                 variant="dark"
                 size="icon"
@@ -195,6 +180,8 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
                   </span>
                 )}
               </Button>
+              {/* Profile sits last on desktop; on phones it lives in the menu. */}
+              <div className="hidden lg:ml-1 lg:block">{accountSlot}</div>
               <Button
                 variant="ghost"
                 size="icon"
@@ -207,12 +194,6 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
               </Button>
             </div>
           </nav>
-
-          {panel === "search" && (
-            <div className="animate-rise border-t border-border px-3 pt-3 pb-3 sm:px-4">
-              <SearchBox onDone={close} />
-            </div>
-          )}
 
           {panel === "menu" && (
             <div className="animate-rise border-t border-border p-2 lg:hidden">
@@ -228,7 +209,6 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
                   >
                     <Heart className="h-5 w-5" />
                   </Link>
-                  <LanguageToggle />
                   <ThemeToggle />
                 </div>
               </div>

@@ -4,7 +4,7 @@ import { InstagramIcon, TelegramIcon, WhatsAppIcon } from "@/components/icons/Br
 import Logo from "./Logo";
 import NewsletterForm from "@/components/forms/NewsletterForm";
 import { contactLinks, site } from "@/config/site";
-import { T } from "@/i18n/LanguageProvider";
+import { LanguageToggle, T } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 
 const footerLinks = {
@@ -85,6 +85,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-3 border-t border-border py-6 text-sm text-muted-foreground sm:flex-row">
           <p>© {site.name}. Made with care in India.</p>
           <div className="flex items-center gap-4">
+            <LanguageToggle up />
             <span className="flex items-center gap-1.5">
               <Phone className="h-4 w-4" />
               {site.contact.phone}
