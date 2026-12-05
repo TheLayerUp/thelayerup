@@ -5,6 +5,7 @@ Everything needed to understand, run, change, test, deploy and operate the TheLa
 
 | If you want to… | Read |
 |---|---|
+| **Get the full picture: local + production, current status, runbooks** | **[Website guide](website-guide.md)** |
 | See what the product does, page by page | [Features](features.md) |
 | Understand how the code is organised and how a request flows | [Architecture](architecture.md) |
 | Understand the database, money and order lifecycle | [Data model](data-model.md) |

@@ -43,6 +43,7 @@ Both run in GitHub Actions on every push and pull request. See [docs/testing.md]
 
 | | |
 |---|---|
+| **[Website guide](docs/website-guide.md)** | **Start here: local + production overview, status, runbooks** |
 | [Features](docs/features.md) | Every page and admin tool |
 | [Architecture](docs/architecture.md) | Folder structure, layers, caching, request flows |
 | [Data model](docs/data-model.md) | Schema, money rules, order lifecycle |
