@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Boxes, Heart, Leaf, ShieldCheck, Star, Truck } from "lucide-react";
-import { site } from "@/config/site";
+import { ArrowRight, Boxes, Heart, Leaf, ShieldCheck, Truck } from "lucide-react";
 import { reels } from "@/config/showcase";
-import { cn } from "@/lib/utils";
 import { videoPoster } from "@/lib/media";
 import type { ProductCardData } from "@/server/queries/catalog";
 import ReelCarousel, { type ReelTile } from "./ReelCarousel";
@@ -11,9 +9,6 @@ import { T } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 
 type Tile = ReelTile;
-
-/** Warm, brand-adjacent fills for the avatar stack. */
-const avatarTones = ["bg-[#c2410c]", "bg-[#0f766e]", "bg-[#7c3aed]", "bg-[#b45309]"];
 
 const trust: { icon: typeof Truck; title: Key; sub: Key }[] = [
   { icon: Truck, title: "trust.ship", sub: "trust.shipSub" },
@@ -132,41 +127,7 @@ export default function HeroSection({
             </Link>
           </div>
 
-          {/* Social proof: figures come from site.socialProof, keep them accurate. */}
           <div className="animate-rise mt-6 flex flex-col items-center gap-2 [animation-delay:240ms] lg:items-start">
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 lg:justify-start">
-              <div className="flex items-center gap-2.5">
-                <div className="flex -space-x-2.5" aria-hidden>
-                  {site.socialProof.avatars.map((initial, i) => (
-                    <span
-                      key={i}
-                      className={cn(
-                        "flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white ring-2 ring-background",
-                        avatarTones[i % avatarTones.length]
-                      )}
-                    >
-                      {initial}
-                    </span>
-                  ))}
-                </div>
-                <span className="text-sm font-medium">
-                  <T k="hero.customers" amount={site.socialProof.customers} />
-                </span>
-              </div>
-              <span className="flex items-center gap-0.5" role="img" aria-label={`${site.socialProof.rating} / 5`}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={cn(
-                      "h-5 w-5",
-                      i < Math.round(site.socialProof.rating)
-                        ? "fill-[#fbbf24] text-[#fbbf24]"
-                        : "text-muted-foreground/40"
-                    )}
-                  />
-                ))}
-              </span>
-            </div>
             <p className="text-xs text-muted-foreground lg:text-sm">
               <T k="hero.note" />
             </p>

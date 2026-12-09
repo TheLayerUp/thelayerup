@@ -167,9 +167,11 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                 </p>
               )}
             </div>
-            <Suspense fallback={<WishlistButton productId={product.id} initial={false} />}>
-              <WishlistToggle productId={product.id} />
-            </Suspense>
+            {site.features.wishlist && (
+              <Suspense fallback={<WishlistButton productId={product.id} initial={false} />}>
+                <WishlistToggle productId={product.id} />
+              </Suspense>
+            )}
           </div>
 
           {product.stock > 0 && <PincodeCheck />}

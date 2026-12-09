@@ -143,7 +143,7 @@ export default function ProductForm({
         </div>
         <div>
           <Label htmlFor="material">Material</Label>
-          <Input id="material" name="material" defaultValue={initial.material} placeholder="PLA, PETG, Resin…" />
+          <Input id="material" name="material" defaultValue={initial.material} placeholder="PLA, PETG, Silk PLA…" />
         </div>
         <div>
           <Label htmlFor="color">Colour</Label>

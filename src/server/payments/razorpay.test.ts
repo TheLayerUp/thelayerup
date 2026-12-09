@@ -1,14 +1,18 @@
 import crypto from "node:crypto";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 let mod: typeof import("./razorpay");
 
-beforeAll(async () => {
+beforeEach(async () => {
+  vi.resetModules();
+  vi.stubEnv("VERCEL_ENV", undefined);
   vi.stubEnv("NEXT_PUBLIC_RAZORPAY_KEY_ID", "rzp_test_unit");
   vi.stubEnv("RAZORPAY_KEY_SECRET", "unit-secret");
   vi.stubEnv("RAZORPAY_WEBHOOK_SECRET", "unit-webhook-secret");
   mod = await import("./razorpay");
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 const hmac = (secret: string, data: string) => crypto.createHmac("sha256", secret).update(data).digest("hex");
 
@@ -32,9 +36,20 @@ describe("verifyWebhookSignature", () => {
   });
 });
 
-describe("test payments", () => {
-  it("are disabled whenever real Razorpay keys exist", () => {
-    expect(mod.razorpayEnabled).toBe(true);
-    expect(mod.testPaymentsEnabled).toBe(false);
+describe("checkout payment mode", () => {
+  it.each([
+    ["production", "production", "rzp_test_unit", "disabled"],
+    ["production", "production", "rzp_live_unit", "razorpay"],
+    ["production", "production", undefined, "disabled"],
+    ["preview", "production", "rzp_test_unit", "razorpay"],
+    ["preview", "production", undefined, "disabled"],
+    [undefined, "development", "rzp_test_unit", "razorpay"],
+    [undefined, "development", undefined, "test"],
+  ] as const)("selects the mode for Vercel %s, Node %s, key %s", async (vercelEnv, nodeEnv, key, expected) => {
+    vi.stubEnv("VERCEL_ENV", vercelEnv);
+    vi.stubEnv("NODE_ENV", nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_RAZORPAY_KEY_ID", key);
+    vi.resetModules();
+    expect((await import("./razorpay")).checkoutPaymentMode).toBe(expected);
   });
 });

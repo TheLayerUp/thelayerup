@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/products",
     "/custom-order",
     "/bulk-orders",
-    "/blog",
+    ...(site.features.blog ? ["/blog"] : []),
     "/about",
     "/contact",
     "/track",
@@ -21,7 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [
     ...staticPaths.map((p) => ({ url: `${site.url}${p}` })),
-    ...posts.map((p) => ({ url: `${site.url}/blog/${p.slug}`, lastModified: new Date(p.date) })),
+    ...(site.features.blog ? posts : []).map((p) => ({
+      url: `${site.url}/blog/${p.slug}`,
+      lastModified: new Date(p.date),
+    })),
     ...products.map((p) => ({ url: `${site.url}/products/${p.slug}`, lastModified: p.updatedAt })),
   ];
 }

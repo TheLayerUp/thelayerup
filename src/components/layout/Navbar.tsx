@@ -9,6 +9,7 @@ import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { cartCount, useCartStore, useHydrated } from "@/stores/cart-store";
 import { cn } from "@/lib/utils";
+import { site } from "@/config/site";
 import { useT } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 
@@ -159,13 +160,15 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
               <div className="hidden sm:block">
                 <ThemeToggle />
               </div>
-              <Link
-                href="/account/wishlist"
-                aria-label="Wishlist"
-                className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2 sm:flex"
-              >
-                <Heart className="h-5 w-5" />
-              </Link>
+              {site.features.wishlist && (
+                <Link
+                  href="/account/wishlist"
+                  aria-label="Wishlist"
+                  className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2 sm:flex"
+                >
+                  <Heart className="h-5 w-5" />
+                </Link>
+              )}
               <Button
                 variant="dark"
                 size="icon"
@@ -201,14 +204,16 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-border px-2 pt-3 pb-1">
                 <div onClick={close}>{accountSlot}</div>
                 <div className="flex items-center gap-1">
-                  <Link
-                    href="/account/wishlist"
-                    onClick={close}
-                    aria-label="Wishlist"
-                    className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2"
-                  >
-                    <Heart className="h-5 w-5" />
-                  </Link>
+                  {site.features.wishlist && (
+                    <Link
+                      href="/account/wishlist"
+                      onClick={close}
+                      aria-label="Wishlist"
+                      className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-2"
+                    >
+                      <Heart className="h-5 w-5" />
+                    </Link>
+                  )}
                   <ThemeToggle />
                 </div>
               </div>

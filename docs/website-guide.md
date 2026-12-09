@@ -40,7 +40,7 @@ _Last reviewed: 5 December 2026._
 | **Code** | GitHub `TheLayerUp/thelayerup`, branch `main` (public) |
 | **Hosting** | Vercel, project `thelayerup`; functions in Singapore (`sin1`) |
 | **Database** | Neon Postgres, Singapore (`ap-southeast-1`), via Vercel's Neon integration |
-| **Payments** | Razorpay (UPI, cards, net banking, wallets) + cash on delivery |
+| **Payments** | Razorpay (UPI, cards, net banking, wallets) once live keys are configured. Orders via Instagram meanwhile. |
 | **Shipping** | Shiprocket (pincode checks, courier booking, labels, tracking) |
 | **Email** | Resend (not yet configured in production, see [section 2](#2-production-status-and-open-items)) |
 | **Stack** | Next.js 16.5 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · Auth.js 5 · Zod |
@@ -51,11 +51,11 @@ Business settings (contact details, shipping fee, COD rules, referral rewards) l
 
 | Setting | Current value |
 |---|---|
-| Free shipping | orders of ₹999 and above; otherwise ₹79 flat |
-| Cash on delivery | on, ₹49 fee, orders up to ₹5,000 |
+| Shipping | ₹79 flat per order |
+| Cash on delivery | Off |
 | Returns window | 48 hours after delivery, for damage, defects, wrong or missing items |
 | Order numbers | `TLU-XXXXXX` |
-| Referrals | friend gets 10% off (max ₹200); referrer gets ₹100 off a ₹499+ order |
+| Referrals | Off |
 
 ---
 
@@ -75,7 +75,7 @@ State of the live site on 5 December 2026. **Fix the first two before taking rea
 | 8 | Google sign-in | ⚪ Off (no `GOOGLE_CLIENT_*`) | Optional, see [section 7](#google-sign-in-optional) |
 | 9 | Push notifications | ⚪ Off (no VAPID keys) | Optional, see [section 7](#web-push-optional) |
 | 10 | Licensed characters | 🟡 Many chart products are fan merchandise (Marvel, DC, One Piece, Naruto, Ghibli…) | Your call which to list publicly; see [section 10](#10-security) |
-| 11 | Homepage social proof | 🟡 Shows "100+ customers, 5★" (`site.socialProof`) | Keep it honest; update it as real orders come in |
+| 11 | Homepage social proof | ⚪ Removed (the "100+ customers" figure wasn't real) | Add real customer photos or reviews when you have them |
 | 12 | Policy pages | 🟡 `/policies/terms`, `privacy`, `refunds`, `shipping` are templates | Review them; Razorpay KYC checks them |
 
 ---
@@ -326,21 +326,26 @@ More: [deployment.md](deployment.md), [configuration.md](configuration.md).
 ## 7. Integrations
 
 ### Razorpay (payments)
-- Flow: checkout creates a pending order and a Razorpay order; the customer pays in the Razorpay popup;
-  the site verifies the signature and marks the order paid. A **webhook** at
-  `https://thelayerup.in/api/razorpay/webhook` (events `payment.captured`, `order.paid`) confirms it
+- Vercel Production needs a Live key to start online checkout. With test keys and cash on delivery
+  disabled, checkout directs customers to Instagram DMs and keeps their cart. Vercel Preview can
+  exercise Razorpay with test keys.
+- Checkout creates a pending order and a Razorpay order. The customer pays in the Razorpay popup,
+  then the site verifies the signature and marks the order paid. A **webhook** at
+  `https://www.thelayerup.in/api/razorpay/webhook` (events `payment.captured`, `order.paid`) confirms it
   again if the shopper closes the browser early. Confirmation is idempotent: whichever arrives second
   does nothing.
 - Refunds are made in the Razorpay dashboard; then set the order to **Refunded** in the admin.
 
 #### Switching Razorpay to live
-1. Finish KYC in Razorpay; review the policy pages first (they're templates).
+1. Finish KYC and activate the Razorpay account. Review the store's contact and policy pages
+   before submitting it. Enable automatic payment capture in Razorpay.
 2. Razorpay dashboard in **Live mode** → *API Keys* → generate `rzp_live_…` key and secret.
-3. Live mode → *Webhooks* → add `https://thelayerup.in/api/razorpay/webhook`, events
+3. Live mode → *Webhooks* → add `https://www.thelayerup.in/api/razorpay/webhook`, events
    `payment.captured` and `order.paid`, with a new secret. Test and live modes have separate webhooks.
 4. In Vercel (Production) replace `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
    `RAZORPAY_WEBHOOK_SECRET`, then **redeploy**.
-5. Place a small real order and refund it.
+5. Place a small real order. Check that Razorpay shows it as captured, the webhook delivery returns
+   HTTP 200, and **Admin → Orders** shows it as paid. Refund it in Razorpay and update the order in admin.
 
 More: [payments.md](payments.md).
 
@@ -360,10 +365,12 @@ More: [payments.md](payments.md).
 ### Resend (email)
 Needed for order confirmations, status emails, password resets (and guest account claiming), and
 store notifications.
-1. resend.com → add domain `thelayerup.in` → add the SPF/DKIM DNS records → wait for *Verified*.
-2. Create an API key → Vercel Production `RESEND_API_KEY`. `EMAIL_FROM` is already set (it must use
-   the verified domain).
-3. Redeploy. Test with **Forgot password** on the live site.
+1. In Resend, add `thelayerup.in` under **Domains**. Add the sending DNS records Resend provides at
+   your DNS host, then click **Verify DNS Records** and wait for **Verified**.
+2. Create a **Sending access** API key for `thelayerup.in`. In Vercel Production, set `RESEND_API_KEY`
+   to that key and check that `EMAIL_FROM` is `TheLayerUp <orders@thelayerup.in>`.
+3. Redeploy. Test **Forgot password** with an account you control, then check the order confirmation
+   email when you test live checkout.
 
 ### Google sign-in (optional)
 Google Cloud Console → OAuth client (web) → redirect URI

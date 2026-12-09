@@ -10,8 +10,8 @@ const perks = [
 ];
 
 const specs = [
-  { label: "Materials", value: "PLA, PETG, ABS, Resin" },
-  { label: "Turnaround", value: "3–7 business days" },
+  { label: "Materials", value: "PLA, PETG, Silk PLA" },
+  { label: "Turnaround", value: "As quoted" },
   { label: "Minimum order", value: "Just 1 piece" },
   { label: "Bulk orders", value: "Custom pricing" },
 ];

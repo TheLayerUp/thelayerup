@@ -47,10 +47,16 @@ describe("couponProblem", () => {
 });
 
 describe("shippingFor", () => {
-  it("is free from ₹999 and flat below", () => {
-    expect(shippingFor(999)).toBe(0);
-    expect(shippingFor(998)).toBe(79);
-    expect(shippingFor(0)).toBe(0);
+  it("is free from the threshold and flat below", () => {
+    const rule = { freeAbove: 999, flatRate: 79 };
+    expect(shippingFor(999, rule)).toBe(0);
+    expect(shippingFor(998, rule)).toBe(79);
+    expect(shippingFor(0, rule)).toBe(0);
+  });
+  it("is always flat when there's no free-shipping threshold", () => {
+    const rule = { freeAbove: null, flatRate: 79 };
+    expect(shippingFor(50_000, rule)).toBe(79);
+    expect(shippingFor(0, rule)).toBe(0);
   });
 });
 

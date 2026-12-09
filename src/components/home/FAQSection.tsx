@@ -7,15 +7,18 @@ import SectionHeading from "./SectionHeading";
 const faqs = [
   {
     q: "How long does delivery take?",
-    a: "Everything is printed to order, then shipped across India with live tracking. Most orders arrive within 3–7 business days.",
+    a: "Everything is printed to order: we dispatch within 2–4 business days, then the courier delivers in 3–7 business days with live tracking. Enter your pincode on any product page for an estimate.",
   },
   {
     q: "How much is shipping?",
-    a: `Shipping is free on orders over ${formatPrice(site.shipping.freeAbove)}. Below that, it's a flat ${formatPrice(site.shipping.flatRate)}.`,
+    a:
+      site.shipping.freeAbove === null
+        ? `A flat ${formatPrice(site.shipping.flatRate)} per order, anywhere in India, with tracking.`
+        : `Shipping is free on orders over ${formatPrice(site.shipping.freeAbove)}. Below that, it's a flat ${formatPrice(site.shipping.flatRate)}.`,
   },
   {
     q: "What materials do you print with?",
-    a: "Mostly PLA and PLA+ (plant-based and durable), PETG for strength and outdoor use, ABS for heat resistance, and resin for fine detail. Each product page lists its material.",
+    a: "PLA and PLA+ (plant-based and durable), silk PLA for a glossy finish, and PETG for strength and outdoor use. Each product page lists its material.",
   },
   {
     q: "Can you print my own design?",

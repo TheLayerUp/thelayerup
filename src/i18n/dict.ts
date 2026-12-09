@@ -1,13 +1,13 @@
 // UI strings (English, Hindi, Tamil) for the store chrome (navigation, homepage hero, contact button, footer).
 // Covers the shopping path (catalogue, product page, cart, checkout). Product names and
 // descriptions are catalogue data entered in English — see docs/roadmap.md.
-// `{free}` is replaced with the free-shipping threshold; `{amount}` is filled in by the caller.
+// `{ship}` is replaced with the flat shipping rate and `{free}` with the free-shipping threshold (when there is one); `{amount}` is filled in by the caller.
 
 export const LANGS = ["en", "hi", "ta"] as const;
 export type Lang = (typeof LANGS)[number];
 
 const en = {
-  announce: "Free shipping over {free} · Printed to order in Chennai",
+  announce: "Printed to order in Chennai · Flat {ship} shipping across India",
   "nav.shop": "Shop",
   "nav.custom": "Custom Print",
   "nav.track": "Track Order",
@@ -20,13 +20,12 @@ const en = {
   "hero.sub": "Lamps, planters, desk gear and gifts, designed in-house and printed layer by layer.",
   "hero.shop": "Shop the collection",
   "hero.custom": "Get a custom print",
-  "hero.note": "Free shipping over {free} · UPI, cards & net banking",
+  "hero.note": "UPI, cards & net banking · Flat {ship} shipping",
   "hero.eyebrow": "ideas, layered into real life",
   "hero.carousel": "Our latest prints",
   "reel.view": "View product",
   "reel.insta": "Watch on Instagram",
   "reel.close": "Close video",
-  "hero.customers": "{amount} happy customers",
   "hero.rating": "Rated {amount} out of 5 by our customers",
   "trust.ship": "Pan-India shipping",
   "trust.shipSub": "Tracked & packed safe",
@@ -69,7 +68,7 @@ const en = {
   "pdp.colour": "Colour",
   "pdp.dimensions": "Dimensions",
   "pdp.weight": "Weight",
-  "pdp.trustShipping": "Free shipping over {free}",
+  "pdp.trustShipping": "Flat {ship} shipping across India",
   "pdp.trustSecure": "Secure Razorpay checkout",
   "pdp.trustPrinted": "Printed to order in 2–4 days",
   "pdp.reviews": "Reviews",
@@ -141,7 +140,7 @@ const en = {
 export type Key = keyof typeof en;
 
 const hi: Record<Key, string> = {
-  announce: "{free} से ऊपर मुफ़्त शिपिंग · चेन्नई में ऑर्डर पर प्रिंट",
+  announce: "चेन्नई में ऑर्डर पर प्रिंट · पूरे भारत में {ship} फ़्लैट शिपिंग",
   "nav.shop": "शॉप",
   "nav.custom": "कस्टम प्रिंट",
   "nav.track": "ऑर्डर ट्रैक करें",
@@ -154,13 +153,12 @@ const hi: Record<Key, string> = {
   "hero.sub": "लैंप, प्लांटर, डेस्क एक्सेसरीज़ और गिफ़्ट — हमारे स्टूडियो में डिज़ाइन और परत-दर-परत प्रिंट किए गए।",
   "hero.shop": "कलेक्शन देखें",
   "hero.custom": "कस्टम प्रिंट बनवाएँ",
-  "hero.note": "{free} से ऊपर मुफ़्त शिपिंग · UPI, कार्ड और नेट बैंकिंग",
+  "hero.note": "UPI, कार्ड और नेट बैंकिंग · {ship} फ़्लैट शिपिंग",
   "hero.eyebrow": "विचार, परत-दर-परत असल ज़िंदगी में",
   "hero.carousel": "हमारे नए प्रिंट",
   "reel.view": "प्रोडक्ट देखें",
   "reel.insta": "इंस्टाग्राम पर देखें",
   "reel.close": "वीडियो बंद करें",
-  "hero.customers": "{amount} खुश ग्राहक",
   "hero.rating": "ग्राहकों द्वारा 5 में से {amount} रेटिंग",
   "trust.ship": "पूरे भारत में शिपिंग",
   "trust.shipSub": "ट्रैकिंग के साथ, सुरक्षित पैकिंग",
@@ -203,7 +201,7 @@ const hi: Record<Key, string> = {
   "pdp.colour": "रंग",
   "pdp.dimensions": "आकार",
   "pdp.weight": "वज़न",
-  "pdp.trustShipping": "{free} से ऊपर मुफ़्त शिपिंग",
+  "pdp.trustShipping": "पूरे भारत में {ship} फ़्लैट शिपिंग",
   "pdp.trustSecure": "सुरक्षित Razorpay पेमेंट",
   "pdp.trustPrinted": "2–4 दिन में ऑर्डर पर प्रिंट",
   "pdp.reviews": "रिव्यू",
@@ -273,7 +271,7 @@ const hi: Record<Key, string> = {
 };
 
 const ta: Record<Key, string> = {
-  announce: "{free}க்கு மேல் இலவச ஷிப்பிங் · சென்னையில் ஆர்டருக்கு ஏற்ப அச்சிடப்படுகிறது",
+  announce: "சென்னையில் ஆர்டருக்கு ஏற்ப அச்சிடப்படுகிறது · இந்தியா முழுவதும் {ship} நிலையான ஷிப்பிங்",
   "nav.shop": "கடை",
   "nav.custom": "கஸ்டம் பிரிண்ட்",
   "nav.track": "ஆர்டர் நிலை",
@@ -287,13 +285,12 @@ const ta: Record<Key, string> = {
     "விளக்குகள், செடித் தொட்டிகள், மேசைப் பொருட்கள், பரிசுகள் — எங்கள் ஸ்டுடியோவில் வடிவமைத்து அடுக்கு அடுக்காக அச்சிடப்பட்டவை.",
   "hero.shop": "கலெக்‌ஷனைப் பாருங்கள்",
   "hero.custom": "கஸ்டம் பிரிண்ட் பெறுங்கள்",
-  "hero.note": "{free}க்கு மேல் இலவச ஷிப்பிங் · UPI, கார்டு & நெட் பேங்கிங்",
+  "hero.note": "UPI, கார்டு & நெட் பேங்கிங் · {ship} நிலையான ஷிப்பிங்",
   "hero.eyebrow": "யோசனைகள், அடுக்கு அடுக்காக நிஜமாக",
   "hero.carousel": "எங்கள் புதிய பிரிண்ட்கள்",
   "reel.view": "பொருளைப் பாருங்கள்",
   "reel.insta": "இன்ஸ்டாகிராமில் பாருங்கள்",
   "reel.close": "வீடியோவை மூடு",
-  "hero.customers": "{amount} மகிழ்ச்சியான வாடிக்கையாளர்கள்",
   "hero.rating": "வாடிக்கையாளர்கள் 5க்கு {amount} மதிப்பீடு",
   "trust.ship": "இந்தியா முழுவதும் ஷிப்பிங்",
   "trust.shipSub": "டிராக்கிங் & பாதுகாப்பான பேக்கிங்",
@@ -336,7 +333,7 @@ const ta: Record<Key, string> = {
   "pdp.colour": "நிறம்",
   "pdp.dimensions": "அளவுகள்",
   "pdp.weight": "எடை",
-  "pdp.trustShipping": "{free}க்கு மேல் இலவச ஷிப்பிங்",
+  "pdp.trustShipping": "இந்தியா முழுவதும் {ship} நிலையான ஷிப்பிங்",
   "pdp.trustSecure": "பாதுகாப்பான Razorpay செக்அவுட்",
   "pdp.trustPrinted": "2–4 நாட்களில் அச்சிடப்படும்",
   "pdp.reviews": "மதிப்புரைகள்",

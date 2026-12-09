@@ -1,33 +1,58 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Lock } from "lucide-react";
 import { prisma } from "@/server/db";
 import { getSession } from "@/server/session";
-import { razorpayEnabled, testPaymentsEnabled } from "@/server/payments/razorpay";
+import { checkoutPaymentMode } from "@/server/payments/razorpay";
+import { contactLinks, site } from "@/config/site";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
 export default function CheckoutPage() {
+  const canCheckout = checkoutPaymentMode !== "disabled" || site.cod.enabled;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold sm:text-4xl">Checkout</h1>
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Lock className="h-4 w-4" /> Secure checkout
-        </span>
+        {canCheckout && (
+          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Lock className="h-4 w-4" /> Secure checkout
+          </span>
+        )}
       </div>
-      <Suspense
-        fallback={
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-            <Skeleton className="h-96 rounded-3xl" />
-            <Skeleton className="h-72 rounded-3xl" />
+      {canCheckout ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
+              <Skeleton className="h-96 rounded-3xl" />
+              <Skeleton className="h-72 rounded-3xl" />
+            </div>
+          }
+        >
+          <CheckoutLoader />
+        </Suspense>
+      ) : (
+        <section className="mt-8 max-w-xl rounded-3xl border border-border bg-surface p-6 sm:p-8">
+          <h2 className="text-xl font-semibold">Online checkout is currently unavailable</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Send us the products you&apos;d like and your delivery pincode. We&apos;ll confirm availability, shipping
+            and how to pay in Instagram DMs.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={contactLinks.instagramDm} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+              Order on Instagram
+            </a>
+            <Link href="/cart" className={buttonVariants({ variant: "outline" })}>
+              Back to cart
+            </Link>
           </div>
-        }
-      >
-        <CheckoutLoader />
-      </Suspense>
+        </section>
+      )}
     </div>
   );
 }
@@ -57,7 +82,7 @@ async function CheckoutLoader() {
         pincode: a.pincode,
       }))}
       defaultName={user?.name ?? ""}
-      mode={razorpayEnabled ? "razorpay" : testPaymentsEnabled ? "test" : "disabled"}
+      mode={checkoutPaymentMode}
     />
   );
 }

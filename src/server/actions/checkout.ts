@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db";
 import { getSession } from "@/server/session";
 import { createPendingOrder, markOrderPaid, placeCodOrder, priceCart, type PricedCart } from "@/server/services/orders";
-import { getRazorpay, razorpayEnabled, testPaymentsEnabled, verifyPaymentSignature } from "@/server/payments/razorpay";
+import { checkoutPaymentMode, getRazorpay, verifyPaymentSignature } from "@/server/payments/razorpay";
 import { cartLineSchema, checkoutSchema, type CheckoutInput } from "@/lib/validators";
 import { site } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
@@ -77,8 +77,8 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     return { ok: false, error: "Please fix the highlighted fields.", errors: { email: "Enter your email" } };
   }
   const cod = data.paymentMethod === "COD";
-  if (!cod && !razorpayEnabled && !testPaymentsEnabled) {
-    return { ok: false, error: "Online payments are temporarily unavailable. Please try again shortly." };
+  if (!cod && checkoutPaymentMode === "disabled") {
+    return { ok: false, error: "Online checkout is currently unavailable. Contact us on Instagram to order." };
   }
 
   const priced = await priceCart(data.items, data.couponCode);
@@ -99,7 +99,9 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
   if (codFee === null) {
     return {
       ok: false,
-      error: `Cash on delivery is available on orders up to ${formatPrice(site.cod.maxOrder)}. Please pay online.`,
+      error: site.cod.enabled
+        ? `Cash on delivery is available on orders up to ${formatPrice(site.cod.maxOrder)}. Please pay online.`
+        : "Cash on delivery isn't available right now. Please pay online.",
       priced,
     };
   }
@@ -129,7 +131,7 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     return { ok: true, orderId: order.id, orderNumber: order.orderNumber, amount: order.total, mode: "cod", prefill };
   }
 
-  if (!razorpayEnabled) {
+  if (checkoutPaymentMode === "test") {
     return { ok: true, orderId: order.id, orderNumber: order.orderNumber, amount: order.total, mode: "test", prefill };
   }
 
@@ -188,8 +190,7 @@ export async function confirmRazorpayPayment(
 export async function confirmTestPayment(
   orderId: string
 ): Promise<{ ok: true; orderNumber: string } | { ok: false; error: string }> {
-  // Never available in production (see testPaymentsEnabled), so guests may use it too.
-  if (!testPaymentsEnabled) return { ok: false, error: "Test payments are disabled." };
+  if (checkoutPaymentMode !== "test") return { ok: false, error: "Test payments are disabled." };
 
   const order = await prisma.order.findFirst({ where: { id: orderId } });
   if (!order) return { ok: false, error: "Order not found" };
@@ -200,7 +201,7 @@ export async function confirmTestPayment(
 
 export async function getCheckoutConfig() {
   return {
-    mode: razorpayEnabled ? "razorpay" : testPaymentsEnabled ? "test" : "disabled",
+    mode: checkoutPaymentMode,
     freeShippingAbove: site.shipping.freeAbove,
     cod: site.cod,
   } as const;

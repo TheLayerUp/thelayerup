@@ -7,7 +7,7 @@ const words = [
   "Gifts",
   "Custom prints",
   "Prototypes",
-  "PLA · PETG · Resin",
+  "PLA · PETG · Silk PLA",
 ];
 
 export default function Marquee() {

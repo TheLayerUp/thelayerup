@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { InstagramIcon, TelegramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
 import Logo from "./Logo";
 import NewsletterForm from "@/components/forms/NewsletterForm";
 import { contactLinks, site } from "@/config/site";
@@ -16,7 +16,7 @@ const footerLinks = {
   ],
   Company: [
     { label: "About Us", href: "/about" },
-    { label: "Guides & Blog", href: "/blog" },
+    ...(site.features.blog ? [{ label: "Guides & Blog", href: "/blog" }] : []),
     { label: "Contact", href: "/contact" },
     { label: "Shipping Policy", href: "/policies/shipping" },
     { label: "Refunds & Cancellations", href: "/policies/refunds" },
@@ -39,12 +39,11 @@ export default function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               {site.tagline} Premium 3D printed products that blend design with technology.
             </p>
-            <NewsletterForm />
+            {site.features.newsletter && <NewsletterForm />}
             <div className="flex gap-2 pt-1">
               {[
                 { href: contactLinks.instagram, icon: InstagramIcon, label: "Instagram" },
                 { href: contactLinks.whatsapp, icon: WhatsAppIcon, label: "WhatsApp" },
-                { href: contactLinks.telegram, icon: TelegramIcon, label: "Telegram" },
                 { href: `mailto:${site.contact.email}`, icon: Mail, label: "Email" },
               ].map((s) => (
                 <a

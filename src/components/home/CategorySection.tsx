@@ -5,7 +5,8 @@ import SectionHeading from "./SectionHeading";
 import { L } from "@/i18n/LanguageProvider";
 
 export default async function CategorySection() {
-  const categories = await getCategories();
+  // Empty categories ("0 designs") are dead ends; only show ones with live products.
+  const categories = (await getCategories()).filter((c) => c._count.products > 0);
   if (categories.length === 0) return null;
 
   return (

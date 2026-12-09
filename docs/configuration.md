@@ -14,7 +14,7 @@ without it (`src/server/env.ts`).
 | `AUTH_TRUST_HOST` | when not on Vercel | — | `true` when self-hosting behind a proxy. |
 | `NEXT_PUBLIC_APP_URL` | ✅ | ✅ (https) | Canonical URL: `https://thelayerup.in`. Used in emails, sitemap, metadata. |
 | `NEXT_PUBLIC_APP_NAME` | — | — | Brand name override (default `TheLayerUp`). |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | ✅ | ✅ | `rzp_test_…` or `rzp_live_…`. Public by design. |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | ✅ | ✅ | Public by design. Use `rzp_live_…` on Vercel Production to accept online orders and `rzp_test_…` for Preview testing. |
 | `RAZORPAY_KEY_SECRET` | ✅ | ✅ | Razorpay API secret. |
 | `RAZORPAY_WEBHOOK_SECRET` | ✅ | ✅ | Secret of the webhook you create in the Razorpay dashboard. |
 | `RESEND_API_KEY` | strongly recommended | warns | Without it no emails are sent (order confirmations, password resets). |
@@ -35,7 +35,9 @@ without it (`src/server/env.ts`).
 | `orderPrefix` | `TLU` → `TLU-7K3QX9` |
 | `contact.email / phone / whatsapp / city` | Footer, contact page, error page, emails |
 | `social.instagram` | Footer link |
-| `shipping.freeAbove / flatRate` | Shipping rule (₹999 / ₹79) — `shippingFor()` |
+| `shipping.freeAbove / flatRate` | Shipping rule — `shippingFor()`. `freeAbove: null` (current) = flat ₹79 on every order, no free shipping |
+| `cod.enabled / fee / maxOrder` | Cash on delivery. Currently **off**; checkout hides the option and the server refuses COD |
+| `features.blog / newsletter / referral / wishlist / push` | Switched-off features (all `false`). The code stays; set a flag to `true` to bring one back |
 
 ## Other configuration
 

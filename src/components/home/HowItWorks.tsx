@@ -13,7 +13,11 @@ const steps = [
     title: "We print & pack",
     description: "Printed to order, hand-finished, quality-checked and packed with care.",
   },
-  { icon: Truck, title: "Delivered", description: "Shipped across India with live tracking, usually in 3–7 days." },
+  {
+    icon: Truck,
+    title: "Delivered",
+    description: "Dispatched in 2–4 days, then 3–7 days with the courier, tracked all the way.",
+  },
 ];
 
 export default function HowItWorks() {

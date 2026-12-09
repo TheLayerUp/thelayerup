@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { site } from "../src/config/site";
 
 test.describe("storefront", () => {
   test("home page shows categories and bestsellers @mobile", async ({ page }) => {
@@ -30,7 +31,7 @@ test.describe("storefront", () => {
     const drawer = page.getByRole("dialog", { name: "Shopping cart" });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByText("₹2,998")).toBeVisible(); // 2 × ₹1,499
-    await expect(drawer.getByText(/unlocked free shipping/i)).toBeVisible();
+    if (site.shipping.freeAbove !== null) await expect(drawer.getByText(/unlocked free shipping/i)).toBeVisible();
 
     await drawer.getByRole("button", { name: "Remove Bluma Wave Desk Lamp" }).click();
     await expect(drawer.getByText("Your cart is empty")).toBeVisible();

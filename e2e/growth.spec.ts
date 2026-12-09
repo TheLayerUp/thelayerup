@@ -1,11 +1,23 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, TEST_PHONE, fillAddress, latestEmail, login, randomPassword, register, uniqueEmail } from "./helpers";
+import { site } from "../src/config/site";
+import {
+  ADMIN,
+  TEST_PHONE,
+  fillAddress,
+  latestEmail,
+  login,
+  pay,
+  randomPassword,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 /**
  * Referral → cash on delivery → delivery → referrer reward → damage report.
  * Runs without Razorpay, since COD never opens the payment window.
  */
 test("referral, COD order, reward and return request", async ({ browser }) => {
+  test.skip(!site.features.referral || !site.cod.enabled, "Referrals and cash on delivery are switched off in site.ts");
   // Referrer signs up and grabs their link from the account page.
   const referrerEmail = uniqueEmail("referrer");
   const referrer = await (await browser.newContext()).newPage();
@@ -79,6 +91,40 @@ test("referral, COD order, reward and return request", async ({ browser }) => {
   expect(update.html).toContain("reprint ships on Friday");
 });
 
+test("paid order, delivery and return request", async ({ browser }) => {
+  const email = uniqueEmail("returns");
+  const customer = await (await browser.newContext()).newPage();
+  await register(customer, { email, password: randomPassword(), next: "/products/ripple-bud-vase" });
+  await customer.getByRole("button", { name: "Buy now" }).click();
+  await customer.waitForURL("**/checkout");
+  await fillAddress(customer);
+  const orderNumber = await pay(customer);
+
+  const admin = await (await browser.newContext()).newPage();
+  await login(admin, ADMIN.email, ADMIN.password, "/admin/orders");
+  await admin.waitForURL("**/admin/orders");
+  await admin.getByRole("link", { name: orderNumber }).click();
+  await admin.getByLabel("Status").selectOption("DELIVERED");
+  await admin.getByRole("button", { name: "Save" }).click();
+  await expect(admin.getByText(/marked delivered/i)).toBeVisible();
+
+  // Customer reports a damaged item within the window; admin sees and approves it.
+  await customer.goto(`/account/orders/${orderNumber}`);
+  await customer.getByLabel("What went wrong?").selectOption("Damaged in transit");
+  await customer.getByLabel("Details").fill("The vase rim arrived cracked on one side.");
+  await customer.getByRole("button", { name: "Report a problem" }).click();
+  await expect(customer.getByText(/reply within one business day/)).toBeVisible();
+
+  await admin.goto("/admin/returns");
+  const card = admin.locator("li", { hasText: orderNumber });
+  await expect(card).toContainText("Damaged in transit");
+  await card.getByLabel("Status").selectOption("APPROVED");
+  await card.getByPlaceholder(/Note to customer/).fill("A reprint ships on Friday.");
+  await card.getByRole("button", { name: "Save" }).click();
+  const update = await latestEmail(email, "Update on your request");
+  expect(update.html).toContain("reprint ships on Friday");
+});
+
 test("instant STL quote prices a model in the browser", async ({ page }) => {
   // 20 mm cube, binary STL (12 triangles).
   const s = 20;
@@ -108,10 +154,20 @@ test("instant STL quote prices a model in the browser", async ({ page }) => {
   await expect(page.getByText("Most popular")).toBeVisible();
 });
 
-test("blog and bulk-order pages render", async ({ page }) => {
+test("blog pages render", async ({ page }) => {
+  test.skip(!site.features.blog, "The blog is switched off in site.ts");
   await page.goto("/blog");
   await page.getByRole("link", { name: /PLA, PETG, ABS or resin/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("PLA, PETG, ABS or resin");
+});
+
+test("the blog is hidden while switched off", async ({ page }) => {
+  test.skip(site.features.blog, "The blog is switched on");
+  const res = await page.goto("/blog");
+  expect(res?.status()).toBe(404);
+});
+
+test("bulk-order page renders", async ({ page }) => {
   await page.goto("/bulk-orders");
   await expect(page.getByRole("button", { name: "Get bulk pricing" })).toBeVisible();
 });
@@ -159,12 +215,16 @@ test("a shopper browsing in Hindi sees Hindi catalogue text and gets Hindi email
   await page.locator("#pincode").fill("600040");
   await page.locator("#city").fill("Chennai");
   await page.locator("#state").selectOption("Tamil Nadu");
-  await page.getByRole("radio", { name: /कैश ऑन डिलीवरी/ }).click();
-  await page.getByRole("button", { name: /ऑर्डर करें/ }).click();
-  await page.waitForURL("**/checkout/success**");
+  if (site.cod.enabled) {
+    await page.getByRole("radio", { name: /कैश ऑन डिलीवरी/ }).click();
+    await page.getByRole("button", { name: /ऑर्डर करें/ }).click();
+    await page.waitForURL("**/checkout/success**");
+  } else {
+    await pay(page, /का भुगतान करें$/);
+  }
 
   const mail = await latestEmail(email, "ऑर्डर कन्फ़र्म");
-  expect(mail.html).toContain("कैश ऑन डिलीवरी");
+  if (site.cod.enabled) expect(mail.html).toContain("कैश ऑन डिलीवरी");
   // Line items are an order snapshot of the catalogue name.
   expect(mail.html).toContain("Moon Lamp Mini");
 });

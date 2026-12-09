@@ -22,7 +22,7 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
 async function Forms({ searchParams }: Pick<PageProps<"/register">, "searchParams">) {
   const { callbackUrl, ref } = await searchParams;
   const cb = typeof callbackUrl === "string" ? callbackUrl : "/account";
-  const referral = typeof ref === "string" ? ref.slice(0, 20) : undefined;
+  const referral = site.features.referral && typeof ref === "string" ? ref.slice(0, 20) : undefined;
   return (
     <>
       {referral && (

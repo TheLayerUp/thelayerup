@@ -7,16 +7,6 @@ import LazyVideo from "./LazyVideo";
 import type { ReelTile } from "./ReelCarousel";
 import { useReelPlayer, type PlayableReel } from "./ReelPlayer";
 
-function fileName(label: string, video: boolean) {
-  const base = label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 14)
-    .replace(/-$/, "");
-  return `${base}.${video ? "mov" : "stl"}`;
-}
-
 /** Phone-sized "app window" used in the drifting strip on phones and tablets. */
 function Window({
   tile,
@@ -75,9 +65,7 @@ function Window({
           )}
         </div>
       </div>
-      <p className="mt-2 truncate text-center font-mono text-[11px] text-muted-foreground">
-        {fileName(tile.label, Boolean(tile.video))}
-      </p>
+      <p className="mt-2 truncate text-center text-xs font-medium text-muted-foreground">{tile.label}</p>
     </Link>
   );
 }

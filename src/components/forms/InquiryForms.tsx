@@ -116,8 +116,7 @@ export function CustomOrderForm({ bulk = false }: { bulk?: boolean }) {
             <option value="PLA">PLA (standard, matte)</option>
             <option value="PLA+">PLA+ (tougher)</option>
             <option value="PETG">PETG (durable, outdoor)</option>
-            <option value="ABS">ABS (heat resistant)</option>
-            <option value="Resin">Resin (fine detail)</option>
+            <option value="Silk PLA">Silk PLA (glossy)</option>
           </Select>
         </div>
         <div>

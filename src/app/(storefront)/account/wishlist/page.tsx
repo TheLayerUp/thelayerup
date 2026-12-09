@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Heart } from "lucide-react";
 import ProductCard from "@/components/catalog/ProductCard";
 import WishlistButton from "@/components/catalog/WishlistButton";
@@ -8,10 +9,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/server/session";
 import { getWishlist } from "@/server/queries/catalog";
+import { site } from "@/config/site";
 
 export const metadata: Metadata = { title: "Wishlist", robots: { index: false } };
 
 export default function WishlistPage() {
+  if (!site.features.wishlist) notFound();
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Link

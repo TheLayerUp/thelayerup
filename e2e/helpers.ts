@@ -47,14 +47,14 @@ export async function fillAddress(page: Page) {
  * Pays for the order on the checkout page, whichever payment mode the server is in:
  * - local test-payment mode (no Razorpay keys), or
  * - real Razorpay TEST checkout → Netbanking → simulated bank "Success".
- * Returns the order number from the success page.
+ * Returns the order number from the success page. `payButton` matches the localized Pay button.
  */
-export async function pay(page: Page): Promise<string> {
+export async function pay(page: Page, payButton: RegExp = /^Pay ₹/): Promise<string> {
   const testMode = await page.getByText("Test payment mode.").isVisible();
   if (testMode) {
     await page.getByRole("button", { name: "Place test order" }).click();
   } else {
-    await page.getByRole("button", { name: /^Pay ₹/ }).click();
+    await page.getByRole("button", { name: payButton }).click();
     const rzp = page.frameLocator("iframe.razorpay-checkout-frame");
     await rzp.getByText("Netbanking", { exact: true }).first().click();
     const bankPage = page.context().waitForEvent("page");

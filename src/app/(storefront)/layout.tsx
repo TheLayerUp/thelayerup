@@ -24,7 +24,10 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
         </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
-        <ContactDock />
+        {/* Hides itself on cart/checkout via the pathname, so it streams in too. */}
+        <Suspense>
+          <ContactDock />
+        </Suspense>
       </div>
     </LanguageProvider>
   );

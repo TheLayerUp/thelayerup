@@ -15,7 +15,7 @@ const policies: Record<string, { title: string; sections: { h: string; p: string
       },
       {
         h: "Delivery",
-        p: `We ship across India through trusted courier partners. Delivery typically takes 3–7 business days after dispatch. Shipping is free on orders above ₹${site.shipping.freeAbove}; a flat ₹${site.shipping.flatRate} applies otherwise. You'll receive a tracking link by email once your order ships.`,
+        p: `We ship across India through trusted courier partners. Delivery typically takes 3–7 business days after dispatch. ${site.shipping.freeAbove === null ? `Shipping is a flat ₹${site.shipping.flatRate} per order.` : `Shipping is free on orders above ₹${site.shipping.freeAbove}; a flat ₹${site.shipping.flatRate} applies otherwise.`} You'll receive a tracking link by email once your order ships.`,
       },
       {
         h: "Returns and refunds",

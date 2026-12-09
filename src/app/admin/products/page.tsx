@@ -75,7 +75,11 @@ export default async function AdminProducts() {
                 <td className="p-4 text-right text-muted-foreground tabular-nums">{p._count.orderItems}</td>
                 <td className="p-4">
                   <div className="flex gap-1">
-                    {p.isActive ? <Badge variant="success">Live</Badge> : <Badge variant="secondary">Archived</Badge>}
+                    {p.isActive ? (
+                      <Badge variant="success">Live</Badge>
+                    ) : (
+                      <Badge variant="secondary">Hidden / Draft</Badge>
+                    )}
                     {p.isFeatured && <Badge variant="soft">Featured</Badge>}
                   </div>
                 </td>

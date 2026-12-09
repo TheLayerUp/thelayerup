@@ -34,7 +34,8 @@ export default function CartDrawer() {
   if (!isOpen || !hydrated) return null;
 
   const subtotal = cartSubtotal(items);
-  const toFree = site.shipping.freeAbove - subtotal;
+  const freeAbove = site.shipping.freeAbove;
+  const toFree = freeAbove === null ? 0 : freeAbove - subtotal;
 
   return (
     <>
@@ -54,7 +55,7 @@ export default function CartDrawer() {
           </Button>
         </div>
 
-        {items.length > 0 && (
+        {items.length > 0 && freeAbove !== null && (
           <div className="border-b border-border px-6 py-3 text-sm">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Truck className="h-4 w-4 text-primary" />
@@ -69,7 +70,7 @@ export default function CartDrawer() {
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
               <div
                 className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${Math.min(100, (subtotal / site.shipping.freeAbove) * 100)}%` }}
+                style={{ width: `${Math.min(100, (subtotal / freeAbove) * 100)}%` }}
               />
             </div>
           </div>

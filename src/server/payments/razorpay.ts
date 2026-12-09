@@ -5,11 +5,19 @@ import Razorpay from "razorpay";
 const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
 const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
-export const razorpayEnabled = Boolean(keyId && keySecret);
+const razorpayEnabled = Boolean(keyId && keySecret);
 
-// Test-payment mode lets the full checkout run locally without Razorpay keys.
-// It is never available in production.
-export const testPaymentsEnabled = !razorpayEnabled && process.env.NODE_ENV !== "production";
+function getCheckoutPaymentMode() {
+  if (process.env.VERCEL_ENV === "production") {
+    return razorpayEnabled && keyId?.startsWith("rzp_live_") ? "razorpay" : "disabled";
+  }
+  if (razorpayEnabled) return "razorpay";
+
+  // Simulated payments let developers and CI exercise checkout without Razorpay credentials.
+  return process.env.NODE_ENV === "production" ? "disabled" : "test";
+}
+
+export const checkoutPaymentMode = getCheckoutPaymentMode();
 
 let client: Razorpay | null = null;
 

@@ -33,7 +33,7 @@ const values = [
 const stats = [
   { value: "Chennai", label: "Designed & printed" },
   { value: "1 piece", label: "Minimum custom order" },
-  { value: "4", label: "Materials: PLA, PETG, ABS, Resin" },
+  { value: "3", label: "Materials: PLA, PETG, Silk PLA" },
   { value: "24 h", label: "Custom quote turnaround" },
 ];
 

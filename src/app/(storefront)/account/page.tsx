@@ -37,8 +37,8 @@ async function Account() {
       take: 50,
     }),
     prisma.address.findMany({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
-    ensureReferralCode(user.id),
-    prisma.user.count({ where: { referredById: user.id } }),
+    site.features.referral ? ensureReferralCode(user.id) : null,
+    site.features.referral ? prisma.user.count({ where: { referredById: user.id } }) : 0,
   ]);
 
   return (
@@ -55,27 +55,33 @@ async function Account() {
         </form>
       </div>
 
-      <Link
-        href="/account/wishlist"
-        className="mt-8 flex items-center justify-between rounded-3xl border border-border bg-surface p-5 hover:border-primary"
-      >
-        <span className="flex items-center gap-3 font-semibold">
-          <Heart className="h-5 w-5 text-primary" /> Wishlist
-        </span>
-        <ChevronRight className="h-5 w-5 text-muted-foreground" />
-      </Link>
+      {site.features.wishlist && (
+        <Link
+          href="/account/wishlist"
+          className="mt-8 flex items-center justify-between rounded-3xl border border-border bg-surface p-5 hover:border-primary"
+        >
+          <span className="flex items-center gap-3 font-semibold">
+            <Heart className="h-5 w-5 text-primary" /> Wishlist
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" />
+        </Link>
+      )}
 
-      <div className="mt-4">
-        <PushToggle />
-      </div>
+      {site.features.push && (
+        <div className="mt-4">
+          <PushToggle />
+        </div>
+      )}
 
-      <ReferralCard
-        code={referralCode}
-        link={`${site.url}/register?ref=${referralCode}`}
-        friendPercent={site.referral.friendPercent}
-        reward={formatPrice(site.referral.referrerFlat)}
-        joined={referred}
-      />
+      {referralCode && (
+        <ReferralCard
+          code={referralCode}
+          link={`${site.url}/register?ref=${referralCode}`}
+          friendPercent={site.referral.friendPercent}
+          reward={formatPrice(site.referral.referrerFlat)}
+          joined={referred}
+        />
+      )}
 
       <section id="orders" className="mt-10">
         <h2 className="flex items-center gap-2 text-xl font-semibold">

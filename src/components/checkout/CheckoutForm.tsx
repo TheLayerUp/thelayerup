@@ -76,7 +76,9 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
   const t = useT();
   const loc = useLocalized();
   const { lang } = useLang();
-  const [payMethod, setPayMethod] = useState<"ONLINE" | "COD">(mode === "disabled" ? "COD" : "ONLINE");
+  const [payMethod, setPayMethod] = useState<"ONLINE" | "COD">(
+    mode === "disabled" && site.cod.enabled ? "COD" : "ONLINE"
+  );
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<string | undefined>();
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -437,28 +439,31 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
                   disabled: codFee === null,
                 },
               ] as const
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={payMethod === m.id && !m.disabled}
-                disabled={m.disabled}
-                onClick={() => setPayMethod(m.id)}
-                className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-                  payMethod === m.id && !m.disabled
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-foreground/40"
-                )}
-              >
-                <m.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <span>
-                  <span className="block text-sm font-semibold">{m.title}</span>
-                  <span className="block text-xs text-muted-foreground">{m.sub}</span>
-                </span>
-              </button>
-            ))}
+            )
+              // Cash on delivery is switched off in site.cod: don't show it at all.
+              .filter((m) => m.id !== "COD" || site.cod.enabled)
+              .map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={payMethod === m.id && !m.disabled}
+                  disabled={m.disabled}
+                  onClick={() => setPayMethod(m.id)}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                    payMethod === m.id && !m.disabled
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-foreground/40"
+                  )}
+                >
+                  <m.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                  <span>
+                    <span className="block text-sm font-semibold">{m.title}</span>
+                    <span className="block text-xs text-muted-foreground">{m.sub}</span>
+                  </span>
+                </button>
+              ))}
           </div>
         </section>
 

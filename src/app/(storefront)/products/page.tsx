@@ -33,7 +33,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
       <Suspense fallback={<div className="my-8 h-24 animate-pulse rounded-2xl bg-surface-2" />}>
         <CatalogFilters
-          categories={categories.map((c) => ({ slug: c.slug, name: c.name, nameHi: c.nameHi }))}
+          categories={categories
+            .filter((c) => c._count.products > 0)
+            .map((c) => ({ slug: c.slug, name: c.name, nameHi: c.nameHi }))}
           materials={materials}
         />
       </Suspense>

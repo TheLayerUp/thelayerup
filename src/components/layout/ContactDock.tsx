@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircleMore, Phone, X } from "lucide-react";
-import { InstagramIcon, TelegramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { contactLinks, site } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
+import { useCartStore } from "@/stores/cart-store";
 
 const channels = [
   {
@@ -23,13 +25,6 @@ const channels = [
     className: "bg-[linear-gradient(45deg,#f9a03f,#e1306c_50%,#833ab4)] text-white",
   },
   {
-    label: "Telegram",
-    hint: `@${site.contact.telegram}`,
-    href: contactLinks.telegram,
-    icon: TelegramIcon,
-    className: "bg-[#229ed9] text-white",
-  },
-  {
     label: "Call us",
     hint: site.contact.phone,
     href: contactLinks.phone,
@@ -43,6 +38,8 @@ export default function ContactDock() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const t = useT();
+  const pathname = usePathname();
+  const cartOpen = useCartStore((s) => s.isOpen);
 
   useEffect(() => {
     if (!open) return;
@@ -57,6 +54,9 @@ export default function ContactDock() {
       document.removeEventListener("pointerdown", onPointer);
     };
   }, [open]);
+
+  // Out of the way where it would cover the total or the Pay/Checkout buttons.
+  if (cartOpen || pathname === "/cart" || pathname.startsWith("/checkout")) return null;
 
   return (
     // The wrapper ignores the pointer: while closed, the hidden links still take up space
@@ -108,7 +108,7 @@ export default function ContactDock() {
         aria-controls="contact-dock"
         aria-label={open ? "Close contact options" : "Contact us"}
         className={cn(
-          "group pointer-events-auto relative flex h-14 cursor-pointer items-center gap-2 rounded-full pr-5 pl-4 font-semibold shadow-2xl transition-all duration-300 active:scale-95",
+          "group pointer-events-auto relative flex h-12 w-12 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold shadow-2xl transition-all duration-300 active:scale-95 sm:h-14 sm:w-auto sm:pr-5 sm:pl-4",
           open
             ? "bg-foreground text-background"
             : "bg-primary text-primary-foreground shadow-primary/40 hover:shadow-primary/60"
@@ -123,7 +123,7 @@ export default function ContactDock() {
           />
           <X className={cn("absolute inset-0 h-6 w-6 transition-all", open ? "" : "scale-50 -rotate-90 opacity-0")} />
         </span>
-        <span className="text-sm">{open ? t("dock.close") : t("dock.open")}</span>
+        <span className="hidden text-sm sm:inline">{open ? t("dock.close") : t("dock.open")}</span>
       </button>
     </div>
   );

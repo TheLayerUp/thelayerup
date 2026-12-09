@@ -129,7 +129,7 @@ export async function registerUser(_: FormState, formData: FormData): Promise<Fo
     },
   });
 
-  const ref = String(formData.get("ref") ?? "");
+  const ref = site.features.referral ? String(formData.get("ref") ?? "") : "";
   if (ref) {
     // A bad or unknown code must never block sign-up.
     try {

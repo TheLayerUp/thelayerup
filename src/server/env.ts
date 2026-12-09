@@ -36,6 +36,10 @@ export function validateEnv() {
     console.warn("[env] CRON_SECRET is not set — the daily cleanup job will be rejected.");
   }
   if (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_test_")) {
-    console.warn("[env] Razorpay is in TEST mode — no real money will be collected.");
+    console.warn(
+      process.env.VERCEL_ENV === "production"
+        ? "[env] Online checkout is disabled. Set a Razorpay live key for Vercel Production."
+        : "[env] Razorpay is in TEST mode — no real money will be collected."
+    );
   }
 }

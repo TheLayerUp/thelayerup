@@ -35,12 +35,12 @@ flowchart LR
    `STORE_NOTIFY_EMAIL` — the boot log warns if either is missing.
    `vercel.json` already pins functions to **Singapore (`sin1`)**, next to the Neon database, and
    schedules the daily cleanup job — nothing to set in the dashboard for these.
-3. *Domains*: add `thelayerup.in` and `www.thelayerup.in` (redirect www → apex). Update DNS at your
+3. *Domains*: add `www.thelayerup.in` as primary and redirect `thelayerup.in` to it. Update DNS at your
    registrar as Vercel instructs.
 
 ### 4. Razorpay
 1. Dashboard → *Account & Settings → Webhooks → Add*:
-   URL `https://thelayerup.in/api/razorpay/webhook`, events `payment.captured`, `order.paid`,
+   URL `https://www.thelayerup.in/api/razorpay/webhook`, events `payment.captured`, `order.paid`,
    create a secret → `RAZORPAY_WEBHOOK_SECRET`.
 2. Do this separately in **Test** and **Live** mode (they have separate webhooks and secrets).
 

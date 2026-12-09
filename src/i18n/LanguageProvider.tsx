@@ -49,7 +49,13 @@ export function useLang() {
 
 export function useT() {
   const { lang } = useLang();
-  return useCallback((key: Key) => dict[lang][key].replace("{free}", formatPrice(site.shipping.freeAbove)), [lang]);
+  return useCallback(
+    (key: Key) =>
+      dict[lang][key]
+        .replace("{ship}", formatPrice(site.shipping.flatRate))
+        .replace("{free}", formatPrice(site.shipping.freeAbove ?? 0)),
+    [lang]
+  );
 }
 
 /** Catalogue content: the Hindi version when the store is in हिं and one was entered, else English (Tamil has no catalogue translations yet). */
