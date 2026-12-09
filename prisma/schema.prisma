@@ -205,6 +205,7 @@ model Order {
   email        String
   subtotal     Int
   shippingCost Int         @default(0)
+  shippingQuote Json?
   discount     Int         @default(0)
   total        Int
   notes        String?

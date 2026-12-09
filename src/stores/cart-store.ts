@@ -18,6 +18,8 @@ const MAX_PER_ITEM = 20;
 interface CartStore {
   items: CartItem[];
   isOpen: boolean;
+  shippingPincode: string;
+  setShippingPincode: (pincode: string) => void;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -32,6 +34,8 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
       isOpen: false,
+      shippingPincode: "",
+      setShippingPincode: (shippingPincode) => set({ shippingPincode }),
 
       addItem: (item, quantity = 1) => {
         const cap = Math.min(item.maxStock, MAX_PER_ITEM);
@@ -59,7 +63,7 @@ export const useCartStore = create<CartStore>()(
       },
 
       replaceItems: (items) => set({ items }),
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], shippingPincode: "" }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
     }),

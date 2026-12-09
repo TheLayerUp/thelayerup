@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { describeShippingPrice, site } from "@/config/site";
+import { site } from "@/config/site";
 
 // Starter templates — have these reviewed before launch. Razorpay requires
 // Terms, Privacy, Refund/Cancellation and Shipping policies to activate an account.
@@ -15,7 +15,7 @@ const policies: Record<string, { title: string; sections: { h: string; p: string
       },
       {
         h: "Delivery",
-        p: `We ship across India through trusted courier partners. Delivery typically takes 3–7 business days after dispatch. ${describeShippingPrice()} You'll receive a tracking link by email once your order ships.`,
+        p: "We ship across India through trusted courier partners. Delivery typically takes 3–7 business days after dispatch. Shipping is calculated through Shiprocket using your delivery pincode and packed order. Checkout shows the shipping charge before you pay. You'll receive a tracking link by email once your order ships.",
       },
       {
         h: "Returns and refunds",

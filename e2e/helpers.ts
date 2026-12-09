@@ -38,7 +38,7 @@ export async function login(page: Page, email: string, password: string, next = 
 export async function fillAddress(page: Page) {
   await page.getByLabel("Mobile number").fill(TEST_PHONE);
   await page.getByLabel("Flat, house no., building, street").fill("12 Test Street, Anna Nagar");
-  await page.getByLabel("Pincode").fill("600040");
+  await page.getByRole("textbox", { name: "Pincode", exact: true }).fill("600040");
   await page.getByLabel("City").fill("Chennai");
   await page.getByLabel("State").selectOption("Tamil Nadu");
 }

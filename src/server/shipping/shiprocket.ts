@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 
 const SHIPROCKET_BASE_URL = "https://apiv2.shiprocket.in/v1/external";
 
@@ -12,6 +13,7 @@ async function getToken(): Promise<string> {
 
   const response = await fetch(`${SHIPROCKET_BASE_URL}/auth/login`, {
     method: "POST",
+    signal: AbortSignal.timeout(5_000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       email: process.env.SHIPROCKET_EMAIL,
@@ -52,11 +54,25 @@ export async function checkServiceability(
   pickupPincode: string,
   deliveryPincode: string,
   weight: number,
-  cod: boolean = false
+  cod = false,
+  parcel?: { length: number; breadth: number; height: number; declaredValue: number }
 ) {
-  return shiprocketFetch(
-    `/courier/serviceability/?pickup_postcode=${pickupPincode}&delivery_postcode=${deliveryPincode}&weight=${weight}&cod=${cod ? 1 : 0}`
-  );
+  const params = new URLSearchParams({
+    pickup_postcode: pickupPincode,
+    delivery_postcode: deliveryPincode,
+    weight: String(weight),
+    cod: cod ? "1" : "0",
+  });
+  if (parcel) {
+    params.set("length", String(parcel.length));
+    params.set("breadth", String(parcel.breadth));
+    params.set("height", String(parcel.height));
+    params.set("declared_value", String(parcel.declaredValue));
+  }
+  return shiprocketFetch(`/courier/serviceability/?${params}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(7_000),
+  });
 }
 
 export async function createShipment(orderData: {
@@ -152,11 +168,84 @@ export async function estimateDelivery(pincode: string, weightKg = 0.5) {
   }
 }
 
-export async function assignAwb(shipmentId: number) {
+export async function assignAwb(shipmentId: number, courierId?: number) {
   return shiprocketFetch("/courier/assign/awb", {
     method: "POST",
-    body: JSON.stringify({ shipment_id: shipmentId }),
+    body: JSON.stringify({ shipment_id: shipmentId, courier_id: courierId }),
   });
+}
+
+const positiveNumber = z.number().positive();
+export const bookedParcelSchema = z.object({
+  weight: positiveNumber,
+  length: positiveNumber,
+  breadth: positiveNumber,
+  height: positiveNumber,
+  courierId: positiveNumber.int(),
+  pickupLocation: z.string().min(1),
+});
+export type BookedParcel = z.infer<typeof bookedParcelSchema>;
+
+export function packedWeightGrams(items: { weightGrams: number | null; quantity: number }[]) {
+  return items.reduce((weight, item) => weight + (item.weightGrams ?? 250) * item.quantity, 80);
+}
+
+function parcelFor(weightGrams: number) {
+  const [length, breadth, height] = (process.env.SHIPROCKET_BOX_CM ?? "20x15x10").split("x").map(Number);
+  if (![length, breadth, height].every((n) => Number.isFinite(n) && n > 0)) {
+    throw new Error("Invalid SHIPROCKET_BOX_CM");
+  }
+  return { weight: Math.max(0.1, weightGrams / 1000), length, breadth, height };
+}
+
+type DeliveryRate =
+  { ok: true; amount: number; parcel: BookedParcel | null } | { ok: false; reason: "unavailable" | "unserviceable" };
+
+export async function quoteDelivery(
+  pincode: string,
+  weightGrams: number,
+  declaredValue: number,
+  cod: boolean
+): Promise<DeliveryRate> {
+  if (!shiprocketEnabled()) return { ok: false, reason: "unavailable" };
+  try {
+    const parcel = parcelFor(weightGrams);
+    const result = await checkServiceability(process.env.SHIPROCKET_PICKUP_PINCODE!, pincode, parcel.weight, cod, {
+      ...parcel,
+      declaredValue: Math.max(1, declaredValue),
+    });
+    const couriers: unknown = result?.data?.available_courier_companies;
+    if (Number(result?.status) === 404 || (Array.isArray(couriers) && couriers.length === 0)) {
+      return { ok: false, reason: "unserviceable" };
+    }
+    if (!Array.isArray(couriers)) return { ok: false, reason: "unavailable" };
+
+    let cheapest: { courierId: number; rate: number; shipping: number } | undefined;
+    for (const courier of couriers) {
+      if (Number(courier?.blocked) === 1 || (cod && Number(courier?.cod) === 0)) continue;
+      const courierId = Number(courier?.courier_company_id);
+      const rate = Number(courier?.rate);
+      // Shiprocket includes its COD surcharge in rate. Checkout lists the store's COD fee separately.
+      const shipping = rate - (cod ? Number(courier?.cod_charges ?? 0) : 0);
+      if (!Number.isSafeInteger(courierId) || courierId <= 0 || !Number.isFinite(rate) || !(shipping > 0)) continue;
+      if (!cheapest || rate < cheapest.rate) cheapest = { courierId, rate, shipping };
+    }
+    if (!cheapest) return { ok: false, reason: "unavailable" };
+
+    return {
+      ok: true,
+      // Order amounts are stored in whole rupees.
+      amount: Math.ceil(cheapest.shipping),
+      parcel: {
+        ...parcel,
+        courierId: cheapest.courierId,
+        pickupLocation: process.env.SHIPROCKET_PICKUP_LOCATION || "Primary",
+      },
+    };
+  } catch (err) {
+    console.error("[shiprocket] rate quote", err);
+    return { ok: false, reason: "unavailable" };
+  }
 }
 
 /** "YYYY-MM-DD HH:mm" in India time, the format Shiprocket expects for order_date. */
@@ -198,12 +287,11 @@ type ShippableOrder = {
  * Creates the Shiprocket order and asks Shiprocket to pick a courier + AWB.
  * Package size defaults to a small box; set SHIPROCKET_BOX_CM (e.g. "20x15x10").
  */
-export async function shipOrder(order: ShippableOrder, weightGrams: number) {
-  const [length, breadth, height] = (process.env.SHIPROCKET_BOX_CM ?? "20x15x10").split("x").map(Number);
+export async function shipOrder(order: ShippableOrder, weightGrams: number, bookedParcel?: BookedParcel) {
   const created = await createShipment({
     orderId: order.orderNumber,
     orderDate: istDateTime(order.createdAt),
-    pickupLocation: process.env.SHIPROCKET_PICKUP_LOCATION || "Primary",
+    pickupLocation: bookedParcel?.pickupLocation ?? (process.env.SHIPROCKET_PICKUP_LOCATION || "Primary"),
     billingName: order.shipName,
     billingAddress: [order.shipLine1, order.shipLine2].filter(Boolean).join(", "),
     billingCity: order.shipCity,
@@ -220,13 +308,10 @@ export async function shipOrder(order: ShippableOrder, weightGrams: number) {
     })),
     paymentMethod: order.paymentMethod === "COD" ? "COD" : "Prepaid",
     subTotal: order.total,
-    weight: Math.max(0.1, weightGrams / 1000),
-    length,
-    breadth,
-    height,
+    ...(bookedParcel ?? parcelFor(weightGrams)),
   });
   const shipmentId: number = created.shipment_id;
-  const awb = await assignAwb(shipmentId);
+  const awb = await assignAwb(shipmentId, bookedParcel?.courierId);
   const data = awb?.response?.data ?? {};
   return {
     shipmentId,

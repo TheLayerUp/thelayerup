@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PINCODE_PATTERN } from "@/config/india";
 
 const indianPhone = z
   .string()
@@ -13,10 +14,7 @@ export const addressSchema = z.object({
   line2: z.string().trim().optional(),
   city: z.string().trim().min(2, "City is required"),
   state: z.string().trim().min(2, "State is required"),
-  pincode: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "Enter a valid 6-digit pincode"),
+  pincode: z.string().trim().regex(PINCODE_PATTERN, "Enter a valid 6-digit pincode"),
 });
 
 export const cartLineSchema = z.object({

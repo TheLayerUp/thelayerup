@@ -14,7 +14,8 @@ Pure logic where a bug costs money or security:
 
 | File | Covers |
 |---|---|
-| `src/lib/pricing.test.ts` | Coupon discount rounding, caps, subtotal floor; coupon eligibility (inactive, expired, used up, minimum order); shipping threshold; `toPaise` rejects fractions; phone/pincode validation; quantity cap; image-host allow-list |
+| `src/lib/pricing.test.ts` | Coupon discount rounding, caps, subtotal floor; coupon eligibility (inactive, expired, used up, minimum order); `toPaise` rejects fractions; phone/pincode validation; quantity cap; image-host allow-list |
+| `src/server/shipping/shiprocket.test.ts` | Shiprocket request parameters, cheapest courier, whole-rupee rounding, unserviceable pincodes, courier booking and tracking |
 | `src/server/payments/razorpay.test.ts` | Payment signature accept/reject, webhook HMAC tamper detection, test-payment mode disabled when keys exist |
 
 `server-only` is stubbed for unit tests (`src/test/server-only-stub.ts`).
@@ -24,7 +25,7 @@ Pure logic where a bug costs money or security:
 | Spec | Scenarios |
 |---|---|
 | `storefront.spec.ts` | Home renders (desktop + **mobile**), catalogue filter + search, product page JSON-LD, cart drawer quantities and free-shipping message, 404, security headers, checkout requires sign-in |
-| `checkout.spec.ts` | **Full money path:** register → 2 products → `WELCOME10` → exact totals (₹848 − ₹84 = ₹764 with free shipping) → pay → success → cart cleared → account lists order → admin ships with AWB → delivers → guest tracking shows AWB but not the address → customer posts a verified review. Customer is blocked from `/admin`. |
+| `checkout.spec.ts` | **Full money path:** register → 2 products → `WELCOME10` → quote shipping and verify the total → pay → fulfil → track → review. Guest checkout also checks that the cart pincode carries over and clearing it disables payment. |
 | `auth.spec.ts` | Password reset end to end via the dev outbox (link single-use, old password rejected), no account enumeration, login rate limiting |
 | `admin.spec.ts` | Dashboard KPIs + chart, product form rejects unsupported image hosts, coupons listed |
 
@@ -32,6 +33,8 @@ Pure logic where a bug costs money or security:
 
 `pay()` in `e2e/helpers.ts` adapts to the server:
 - **No Razorpay keys** (CI): clicks *Place test order* (local test-payment mode).
+- **No Shiprocket credentials in local test-payment mode** (CI): uses a simulated ₹65 quote after a
+  pincode is entered. Production and real Razorpay checkout require a Shiprocket quote.
 - **Razorpay test keys** (local): drives the real Razorpay Checkout iframe → Netbanking → bank →
   the simulated bank page's **Success** button. This exercises Razorpay's real test API and our
   signature verification.

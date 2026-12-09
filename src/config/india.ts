@@ -36,3 +36,4 @@ export const INDIAN_STATES = [
   "Uttarakhand",
   "West Bengal",
 ];
+export const PINCODE_PATTERN = /^[1-9]\d{5}$/;

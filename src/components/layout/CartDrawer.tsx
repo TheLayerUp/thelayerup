@@ -2,14 +2,13 @@
 
 import { useLocalized, useT } from "@/i18n/LanguageProvider";
 import { useEffect } from "react";
-import { X, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { X, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
 import { formatPrice } from "@/lib/utils";
-import { site } from "@/config/site";
 
 export default function CartDrawer() {
   const t = useT();
@@ -34,8 +33,6 @@ export default function CartDrawer() {
   if (!isOpen || !hydrated) return null;
 
   const subtotal = cartSubtotal(items);
-  const freeAbove = site.shipping.freeAbove;
-  const toFree = freeAbove === null ? 0 : freeAbove - subtotal;
 
   return (
     <>
@@ -54,27 +51,6 @@ export default function CartDrawer() {
             <X className="h-5 w-5" />
           </Button>
         </div>
-
-        {items.length > 0 && freeAbove !== null && (
-          <div className="border-b border-border px-6 py-3 text-sm">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Truck className="h-4 w-4 text-primary" />
-              {toFree > 0 ? (
-                <span>
-                  Add <strong className="text-foreground">{formatPrice(toFree)}</strong> more for free shipping
-                </span>
-              ) : (
-                <span className="font-medium text-success">{t("cart.freeUnlocked")}</span>
-              )}
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${Math.min(100, (subtotal / freeAbove) * 100)}%` }}
-              />
-            </div>
-          </div>
-        )}
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {items.length === 0 ? (

@@ -58,7 +58,7 @@ Sent via Resend when `RESEND_API_KEY` is set; otherwise logged and written to th
 
 | Rule | Value |
 |---|---|
-| Shipping | Free for online orders |
+| Shipping | Lowest available Shiprocket rate for the packed order and destination pincode, rounded up to a whole rupee |
 | Max quantity per item | 20 (and never above stock) |
 | Order number prefix | `TLU` |
 | Seeded coupons | `WELCOME10` (10%, max ₹300), `FLAT150` (₹150 off ₹1,499+) |

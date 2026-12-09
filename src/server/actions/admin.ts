@@ -10,7 +10,13 @@ import { couponSchema, productSchema } from "@/lib/validators";
 import { sendCustomerNote, sendStatusUpdate } from "@/server/email";
 import { emailCopy } from "@/server/email-copy";
 import { rewardReferrer } from "@/server/services/referrals";
-import { generateLabel, shipOrder, shiprocketEnabled } from "@/server/shipping/shiprocket";
+import {
+  bookedParcelSchema,
+  generateLabel,
+  packedWeightGrams,
+  shipOrder,
+  shiprocketEnabled,
+} from "@/server/shipping/shiprocket";
 import { sendPush } from "@/server/push";
 import { slugify } from "@/lib/utils";
 import { IMAGE_HOSTS, isAllowedImageUrl } from "@/config/images";
@@ -321,10 +327,12 @@ export async function createShiprocketShipment(_: ShipResult | null, formData: F
     return { ok: false, message: "Only paid or processing orders can be shipped." };
   }
 
-  // Unknown weights fall back to 250 g per item; packaging adds ~80 g.
-  const weight = order.items.reduce((g, i) => g + (i.product?.weightGrams ?? 250) * i.quantity, 80);
+  const weight = packedWeightGrams(
+    order.items.map((i) => ({ weightGrams: i.product?.weightGrams ?? null, quantity: i.quantity }))
+  );
+  const bookedParcel = bookedParcelSchema.safeParse(order.shippingQuote).data;
   try {
-    const r = await shipOrder(order, weight);
+    const r = await shipOrder(order, weight, bookedParcel);
     const data = {
       shiprocketOrderId: String(r.shipmentId), // stores the shipment id, needed for labels
       awbNumber: r.awbCode ?? undefined,

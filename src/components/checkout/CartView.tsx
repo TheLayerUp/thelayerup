@@ -1,16 +1,22 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
 import { cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
 import { formatPrice } from "@/lib/utils";
-import { shippingFor } from "@/config/site";
+import { PINCODE_PATTERN } from "@/config/india";
+import { quoteCart } from "@/server/actions/checkout";
 
 export default function CartView() {
   const hydrated = useHydrated();
-  const { items, updateQuantity, removeItem } = useCartStore();
+  const { items, updateQuantity, removeItem, shippingPincode, setShippingPincode } = useCartStore();
+  const [pincode, setPincode] = useState(shippingPincode);
+  const [estimate, setEstimate] = useState<{ key: string; shipping?: number; subtotal?: number; error?: string }>();
+  const [checking, startCheck] = useTransition();
 
   if (!hydrated) return <div className="mt-8 h-64 animate-pulse rounded-3xl bg-surface-2" />;
 
@@ -26,7 +32,35 @@ export default function CartView() {
   }
 
   const subtotal = cartSubtotal(items);
-  const shipping = shippingFor(subtotal);
+  const estimateKey = JSON.stringify([pincode, items.map((i) => [i.id, i.quantity, i.price])]);
+  const currentEstimate = estimate?.key === estimateKey ? estimate : undefined;
+
+  function estimateShipping(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!PINCODE_PATTERN.test(pincode)) {
+      setEstimate({ key: estimateKey, error: "Enter a valid 6-digit pincode." });
+      return;
+    }
+    setShippingPincode(pincode);
+    startCheck(async () => {
+      try {
+        const quote = await quoteCart({
+          pincode,
+          items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+        });
+        if (quote.shipping !== null && !quote.problems.length) {
+          setEstimate({ key: estimateKey, shipping: quote.shipping, subtotal: quote.subtotal });
+        } else {
+          setEstimate({
+            key: estimateKey,
+            error: quote.problems[0] ?? quote.shippingProblem ?? "Shipping is unavailable.",
+          });
+        }
+      } catch {
+        setEstimate({ key: estimateKey, error: "Couldn't calculate shipping. Please try again." });
+      }
+    });
+  }
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -78,18 +112,48 @@ export default function CartView() {
       </ul>
 
       <aside className="h-fit rounded-3xl border border-border bg-surface p-6">
+        <form onSubmit={estimateShipping} className="mb-4">
+          <Label htmlFor="cart-pincode">Delivery pincode</Label>
+          <div className="mt-1 flex gap-2">
+            <Input
+              id="cart-pincode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={6}
+              value={pincode}
+              onChange={(e) => {
+                setPincode(e.target.value);
+                setShippingPincode("");
+              }}
+            />
+            <Button type="submit" variant="outline" isLoading={checking}>
+              Check shipping
+            </Button>
+          </div>
+          {currentEstimate?.error && (
+            <p className="mt-2 text-sm text-destructive" role="status">
+              {currentEstimate.error}
+            </p>
+          )}
+        </form>
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
-            <dd className="font-medium">{formatPrice(subtotal)}</dd>
+            <dd className="font-medium">{formatPrice(currentEstimate?.subtotal ?? subtotal)}</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Estimated shipping</dt>
-            <dd className="font-medium">{shipping ? formatPrice(shipping) : "Free"}</dd>
+            <dd className="font-medium" aria-live="polite">
+              {currentEstimate?.shipping === undefined ? "—" : formatPrice(currentEstimate.shipping)}
+            </dd>
           </div>
           <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
             <dt>Estimated total</dt>
-            <dd>{formatPrice(subtotal + shipping)}</dd>
+            <dd>
+              {currentEstimate?.shipping === undefined
+                ? "—"
+                : formatPrice((currentEstimate.subtotal ?? subtotal) + currentEstimate.shipping)}
+            </dd>
           </div>
         </dl>
         <p className="mt-2 text-xs text-muted-foreground">Have a coupon? Apply it at checkout.</p>

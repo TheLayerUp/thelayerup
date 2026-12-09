@@ -14,7 +14,7 @@ import { useCartStore, useHydrated, type CartItem } from "@/stores/cart-store";
 import { confirmRazorpayPayment, confirmTestPayment, quoteCart, startCheckout } from "@/server/actions/checkout";
 import type { PricedCart } from "@/server/services/orders";
 import type { AddressInput } from "@/lib/validators";
-import { INDIAN_STATES } from "@/config/india";
+import { INDIAN_STATES, PINCODE_PATTERN } from "@/config/india";
 import { site } from "@/config/site";
 import { codFeeFor } from "@/lib/pricing";
 import { useLang, useLocalized, useT } from "@/i18n/LanguageProvider";
@@ -69,7 +69,10 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
   const { items, replaceItems, clearCart } = useCartStore();
 
   const [selectedAddress, setSelectedAddress] = useState<string>(addresses[0]?.id ?? "new");
-  const [address, setAddress] = useState<AddressInput>(emptyAddress(defaultName));
+  const [address, setAddress] = useState<AddressInput>(() => ({
+    ...emptyAddress(defaultName),
+    pincode: useCartStore.getState().shippingPincode,
+  }));
   const [saveAddress, setSaveAddress] = useState(addresses.length === 0);
   const [notes, setNotes] = useState("");
   const [email, setEmail] = useState("");
@@ -82,7 +85,8 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<string | undefined>();
   const [couponError, setCouponError] = useState<string | null>(null);
-  const [priced, setPriced] = useState<PricedCart | null>(null);
+  const [quote, setQuote] = useState<{ key: string; priced: PricedCart } | null>(null);
+  const [quoteRetry, setQuoteRetry] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
@@ -90,6 +94,10 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
   const [placed, setPlaced] = useState(false);
 
   const cartKey = items.map((i) => `${i.id}:${i.quantity}`).join(",");
+  const shipTo = addresses.find((a) => a.id === selectedAddress) ?? address;
+  const pincode = PINCODE_PATTERN.test(shipTo.pincode) ? shipTo.pincode : undefined;
+  const quoteKey = JSON.stringify([cartKey, coupon, pincode, payMethod, quoteRetry]);
+  const priced = quote?.key === quoteKey ? quote.priced : null;
 
   /** Keep the local cart in line with what the server says is purchasable. */
   const syncCart = useCallback(
@@ -116,20 +124,50 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
 
   useEffect(() => {
     if (!hydrated || items.length === 0) return;
-    startQuote(async () => {
-      const p = await quoteCart(
-        items.map((i) => ({ productId: i.id, quantity: i.quantity })),
-        coupon
-      );
-      setPriced(p);
-      syncCart(p);
-      if (coupon && !p.coupon) {
-        setCouponError(p.problems.at(-1) ?? "That coupon can't be applied.");
-        setCoupon(undefined);
-      }
-    });
+    let active = true;
+    const timer = setTimeout(
+      () => {
+        startQuote(async () => {
+          try {
+            const p = await quoteCart({
+              items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+              couponCode: coupon,
+              pincode,
+              paymentMethod: payMethod,
+            });
+            if (!active) return;
+            setQuote({ key: quoteKey, priced: p });
+            syncCart(p);
+            if (coupon && !p.coupon) {
+              setCouponError(p.problems.at(-1) ?? "That coupon can't be applied.");
+              setCoupon(undefined);
+            }
+          } catch {
+            if (active)
+              setQuote({
+                key: quoteKey,
+                priced: {
+                  lines: [],
+                  subtotal: 0,
+                  discount: 0,
+                  shipping: null,
+                  shippingProblem: "Couldn't calculate shipping. Please try again.",
+                  total: 0,
+                  coupon: null,
+                  problems: [],
+                },
+              });
+          }
+        });
+      },
+      pincode ? 250 : 0
+    );
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, cartKey, coupon]);
+  }, [hydrated, quoteKey]);
 
   if (!hydrated) return null;
 
@@ -144,15 +182,14 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
     );
   }
 
-  const shipTo: AddressInput = selectedAddress === "new" ? address : addresses.find((a) => a.id === selectedAddress)!;
-
   const set = (k: keyof AddressInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setAddress((a) => ({ ...a, [k]: e.target.value }));
   const err = (k: string) => errors[`address.${k}`];
 
-  const codFee = priced ? codFeeFor(priced.total, site.cod) : null;
-  const useCod = payMethod === "COD" && codFee !== null;
-  const payable = (priced?.total ?? 0) + (useCod ? codFee : 0);
+  const codFee = priced?.shipping != null ? codFeeFor(priced.total, site.cod) : null;
+  const useCod = payMethod === "COD";
+  const payable =
+    priced?.shipping == null || (useCod && codFee === null) ? null : priced.total + (useCod ? (codFee ?? 0) : 0);
 
   async function finish(orderNumber: string) {
     setPlaced(true);
@@ -163,6 +200,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
   }
 
   async function onPay() {
+    if (payable === null) return;
     setFormError(null);
     setErrors({});
     setPaying(true);
@@ -175,6 +213,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
         saveAddress: !guest && selectedAddress === "new" && saveAddress,
         email: guest ? email.trim() : undefined,
         paymentMethod: useCod ? "COD" : "ONLINE",
+        expectedTotal: payable,
         // Order emails exist in English and Hindi; Tamil shoppers get English.
         locale: lang === "hi" ? "hi" : "en",
       });
@@ -183,7 +222,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
         setFormError(res.error);
         if (res.errors) setErrors(res.errors);
         if (res.priced) {
-          setPriced(res.priced);
+          setQuote({ key: quoteKey, priced: res.priced });
           syncCart(res.priced);
         }
         setPaying(false);
@@ -527,6 +566,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
             >
               <Input
                 placeholder={t("co.coupon")}
+                maxLength={100}
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
                 className="h-10 uppercase"
@@ -546,14 +586,35 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
           )}
           <Row
             label={t("co.shipping")}
-            value={priced ? (priced.shipping ? formatPrice(priced.shipping) : t("co.free")) : "—"}
+            value={priced?.shipping != null ? formatPrice(priced.shipping) : pincode ? "—" : t("co.shippingPincode")}
           />
-          {useCod && <Row label={t("co.codFee")} value={formatPrice(codFee)} />}
+          {useCod && codFee !== null && <Row label={t("co.codFee")} value={formatPrice(codFee)} />}
           <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
             <dt>{t("co.total")}</dt>
-            <dd>{formatPrice(payable)}</dd>
+            <dd>{payable === null ? "—" : formatPrice(payable)}</dd>
           </div>
         </dl>
+
+        {pincode && !priced && (
+          <p className="mt-3 text-sm text-muted-foreground" role="status">
+            {t("co.shippingLoading")}
+          </p>
+        )}
+        {priced?.shippingProblem && (
+          <div className="mt-3 text-sm" role="status">
+            <p className="text-destructive">{priced.shippingProblem}</p>
+            <button
+              type="button"
+              className="mt-1 font-semibold underline"
+              onClick={() => {
+                setFormError(null);
+                setQuoteRetry((n) => n + 1);
+              }}
+            >
+              {t("co.shippingRetry")}
+            </button>
+          </div>
+        )}
 
         {priced?.problems.map((p) => (
           <p key={p} className="mt-3 flex gap-2 text-sm text-warning">
@@ -573,13 +634,13 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
           className="mt-5 w-full"
           onClick={onPay}
           isLoading={paying}
-          disabled={!priced || quoting || (!useCod && mode === "disabled") || priced.lines.length === 0}
+          disabled={payable === null || quoting || (!useCod && mode === "disabled") || !priced?.lines.length}
         >
           {useCod
-            ? t("co.placeCod").replace("{amount}", formatPrice(payable))
+            ? t("co.placeCod").replace("{amount}", payable === null ? "" : formatPrice(payable))
             : mode === "test"
               ? "Place test order"
-              : t("co.pay").replace("{amount}", priced ? formatPrice(payable) : "")}
+              : t("co.pay").replace("{amount}", payable === null ? "" : formatPrice(payable))}
         </Button>
         <p className="mt-3 text-center text-xs text-muted-foreground">
           {useCod ? t("co.codNote") : t("co.onlineNote")}

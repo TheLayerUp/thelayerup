@@ -22,12 +22,15 @@ test("purchase → fulfil → track → review", async ({ browser }) => {
   await customer.getByRole("button", { name: "Apply" }).click();
   await expect(customer.getByText("WELCOME10 applied")).toBeVisible();
 
-  // ₹299 + ₹549 = ₹848, then ₹84 off gives ₹764 with free shipping.
+  // ₹299 + ₹549 = ₹848, minus ₹84, plus the local ₹65 test shipping rate gives ₹829.
   const summary = customer.locator("aside dl");
   await expect(summary).toContainText("₹848");
   await expect(summary).toContainText("−₹84");
-  await expect(summary.getByText("Free", { exact: true })).toBeVisible();
-  await expect(summary.getByText("₹764", { exact: true })).toBeVisible();
+  const shippingRow = summary.locator("div").filter({ has: customer.getByText("Shipping", { exact: true }) });
+  await expect(shippingRow.locator("dd")).toHaveText(/^₹[\d,]+$/);
+  const rate = Number((await shippingRow.locator("dd").textContent())!.replace(/[^\d]/g, ""));
+  expect(rate).toBeGreaterThan(0);
+  await expect(summary.locator("dd").last()).toHaveText(`₹${(764 + rate).toLocaleString("en-IN")}`);
 
   const orderNumber = await pay(customer);
   await expect(customer.getByText(/Your order is confirmed/)).toBeVisible();
@@ -75,12 +78,23 @@ test("purchase → fulfil → track → review", async ({ browser }) => {
 test("guest buys without an account @mobile", async ({ page }) => {
   const email = uniqueEmail("guest");
   await page.goto("/products/ripple-bud-vase");
-  await page.getByRole("button", { name: "Buy now" }).click();
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await page.goto("/cart");
+  await page.getByLabel("Delivery pincode").fill("600040");
+  await page.getByRole("button", { name: "Check shipping" }).click();
+  const estimate = page.locator("aside dl dd").nth(1);
+  await expect(estimate).toHaveText(/^₹[\d,]+$/);
+  await page.getByRole("link", { name: "Proceed to checkout" }).click();
 
   // No sign-in wall: straight to checkout.
   await page.waitForURL("**/checkout");
   await expect(page.getByRole("link", { name: "Have an account? Sign in" })).toBeVisible();
   await expect(page.getByText("Save this address for next time")).toHaveCount(0);
+  const deliveryPincode = page.getByRole("textbox", { name: "Pincode", exact: true });
+  await expect(deliveryPincode).toHaveValue("600040");
+  await deliveryPincode.clear();
+  await expect(page.getByText("Enter pincode", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Place test order|Pay)/ })).toBeDisabled();
 
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByLabel("Full name").fill("Insta Guest");

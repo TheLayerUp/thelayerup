@@ -3,12 +3,14 @@ import crypto from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/server/db";
-import { shippingFor, site } from "@/config/site";
+import { site } from "@/config/site";
 import { couponDiscount, couponProblem } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { photoOnly } from "@/lib/media";
 import { notifyStore, sendOrderConfirmation } from "@/server/email";
 import { rewardReferrer } from "@/server/services/referrals";
+import { checkoutPaymentMode } from "@/server/payments/razorpay";
+import { packedWeightGrams, quoteDelivery, shiprocketEnabled, type BookedParcel } from "@/server/shipping/shiprocket";
 import type { CheckoutInput } from "@/lib/validators";
 
 export type PricedLine = {
@@ -25,7 +27,8 @@ export type PricedCart = {
   lines: PricedLine[];
   subtotal: number;
   discount: number;
-  shipping: number;
+  shipping: number | null;
+  shippingProblem: string | null;
   total: number;
   coupon: { id: string; code: string } | null;
   problems: string[];
@@ -37,8 +40,8 @@ export type PricedCart = {
  */
 export async function priceCart(
   items: { productId: string; quantity: number }[],
-  couponCode?: string
-): Promise<PricedCart> {
+  { couponCode, pincode, cod }: { couponCode?: string; pincode?: string; cod: boolean }
+): Promise<{ priced: PricedCart; parcel: BookedParcel | null }> {
   const problems: string[] = [];
   const ids = [...new Set(items.map((i) => i.productId))];
   const products = await prisma.product.findMany({
@@ -87,15 +90,40 @@ export async function priceCart(
     }
   }
 
-  const shipping = shippingFor(subtotal - discount);
+  let shipping: number | null = null;
+  let shippingProblem = null;
+  let parcel: BookedParcel | null = null;
+  if (pincode && lines.length) {
+    const weight = packedWeightGrams(
+      lines.map((line) => ({ weightGrams: byId.get(line.productId)?.weightGrams ?? null, quantity: line.quantity }))
+    );
+    // Local simulated payments can be tested without a Shiprocket account.
+    const quote =
+      !shiprocketEnabled() && checkoutPaymentMode === "test"
+        ? { ok: true as const, amount: 65, parcel: null }
+        : await quoteDelivery(pincode, weight, subtotal - discount, cod);
+    if (quote.ok) {
+      shipping = quote.amount;
+      parcel = quote.parcel;
+    } else {
+      shippingProblem =
+        quote.reason === "unserviceable"
+          ? `Delivery is unavailable for pincode ${pincode}. Try a different pincode.`
+          : "Couldn't get a shipping rate from Shiprocket. Please try again.";
+    }
+  }
   return {
-    lines,
-    subtotal,
-    discount,
-    shipping,
-    total: subtotal - discount + shipping,
-    coupon,
-    problems,
+    priced: {
+      lines,
+      subtotal,
+      discount,
+      shipping,
+      shippingProblem,
+      total: subtotal - discount + (shipping ?? 0),
+      coupon,
+      problems,
+    },
+    parcel,
   };
 }
 
@@ -125,7 +153,8 @@ export async function createPendingOrder(
   userId: string,
   email: string,
   input: CheckoutInput,
-  priced: PricedCart,
+  priced: PricedCart & { shipping: number },
+  parcel: BookedParcel | null,
   codFee = 0
 ) {
   const { address } = input;
@@ -141,6 +170,7 @@ export async function createPendingOrder(
           subtotal: priced.subtotal,
           discount: priced.discount,
           shippingCost: priced.shipping,
+          shippingQuote: parcel ?? undefined,
           codFee,
           total: priced.total + codFee,
           paymentMethod: codFee ? "COD" : "RAZORPAY",

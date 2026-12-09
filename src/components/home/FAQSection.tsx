@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { describeShippingPrice } from "@/config/site";
 import SectionHeading from "./SectionHeading";
 
 const faqs = [
@@ -10,7 +9,7 @@ const faqs = [
   },
   {
     q: "How much is shipping?",
-    a: describeShippingPrice(),
+    a: "Shipping depends on your delivery pincode and what’s in your parcel. Enter your pincode in the cart to see the Shiprocket rate.",
   },
   {
     q: "What materials do you print with?",

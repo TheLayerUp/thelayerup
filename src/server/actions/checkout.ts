@@ -7,19 +7,39 @@ import { createPendingOrder, markOrderPaid, placeCodOrder, priceCart, type Price
 import { checkoutPaymentMode, getRazorpay, verifyPaymentSignature } from "@/server/payments/razorpay";
 import { cartLineSchema, checkoutSchema, type CheckoutInput } from "@/lib/validators";
 import { site } from "@/config/site";
+import { PINCODE_PATTERN } from "@/config/india";
 import { formatPrice } from "@/lib/utils";
 import { codFeeFor, toPaise } from "@/lib/pricing";
 import { RATE_LIMITED, rateLimit } from "@/server/security/rate-limit";
 
-export async function quoteCart(
-  items: { productId: string; quantity: number }[],
-  couponCode?: string
-): Promise<PricedCart> {
-  const parsed = z.array(cartLineSchema).max(50).safeParse(items);
+const quoteSchema = z.object({
+  items: z.array(cartLineSchema).max(50),
+  couponCode: z.string().max(100).optional(),
+  pincode: z.string().trim().regex(PINCODE_PATTERN).optional(),
+  paymentMethod: z.enum(["ONLINE", "COD"]).optional(),
+});
+
+export async function quoteCart(input: z.infer<typeof quoteSchema>): Promise<PricedCart> {
+  const parsed = quoteSchema.safeParse(input);
   if (!parsed.success) {
-    return { lines: [], subtotal: 0, discount: 0, shipping: 0, total: 0, coupon: null, problems: ["Invalid cart"] };
+    return {
+      lines: [],
+      subtotal: 0,
+      discount: 0,
+      shipping: null,
+      shippingProblem: null,
+      total: 0,
+      coupon: null,
+      problems: ["Invalid cart or pincode."],
+    };
   }
-  return priceCart(parsed.data, couponCode || undefined);
+  const { items, couponCode, pincode, paymentMethod } = parsed.data;
+  if (pincode && !(await rateLimit("pincode"))) {
+    const { priced } = await priceCart(items, { couponCode, cod: false });
+    return { ...priced, shippingProblem: RATE_LIMITED };
+  }
+  const { priced } = await priceCart(items, { couponCode, pincode, cod: site.cod.enabled && paymentMethod === "COD" });
+  return priced;
 }
 
 export type StartCheckoutResult =
@@ -61,12 +81,14 @@ async function resolveBuyer(
   return { userId: user.id, email: user.email, guest: true };
 }
 
-export async function startCheckout(input: CheckoutInput): Promise<StartCheckoutResult> {
+const checkoutWithQuoteSchema = checkoutSchema.extend({ expectedTotal: z.number().int().nonnegative() });
+
+export async function startCheckout(input: CheckoutInput & { expectedTotal: number }): Promise<StartCheckoutResult> {
   const session = await getSession();
   if (!(await rateLimit("checkout", session?.user?.id))) {
     return { ok: false, error: RATE_LIMITED };
   }
-  const parsed = checkoutSchema.safeParse(input);
+  const parsed = checkoutWithQuoteSchema.safeParse(input);
   if (!parsed.success) {
     const errors: Record<string, string> = {};
     for (const issue of parsed.error.issues) errors[issue.path.join(".")] ??= issue.message;
@@ -77,11 +99,18 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     return { ok: false, error: "Please fix the highlighted fields.", errors: { email: "Enter your email" } };
   }
   const cod = data.paymentMethod === "COD";
+  if (cod && !site.cod.enabled) {
+    return { ok: false, error: "Cash on delivery isn't available right now. Please pay online." };
+  }
   if (!cod && checkoutPaymentMode === "disabled") {
     return { ok: false, error: "Online checkout is currently unavailable. Contact us on Instagram to order." };
   }
 
-  const priced = await priceCart(data.items, data.couponCode);
+  const { priced, parcel } = await priceCart(data.items, {
+    couponCode: data.couponCode,
+    pincode: data.address.pincode,
+    cod,
+  });
   if (priced.lines.length === 0) {
     return { ok: false, error: "Your cart is empty.", priced };
   }
@@ -93,17 +122,21 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
   if (changed) {
     return { ok: false, error: priced.problems[0] ?? "Your cart was updated. Please review it.", priced };
   }
+  if (priced.shipping === null) {
+    return { ok: false, error: priced.shippingProblem ?? "Shipping is unavailable for this order.", priced };
+  }
 
   // Re-checked on the server: the fee and cap come from config, never the browser.
   const codFee = cod ? codFeeFor(priced.total, site.cod) : 0;
   if (codFee === null) {
     return {
       ok: false,
-      error: site.cod.enabled
-        ? `Cash on delivery is available on orders up to ${formatPrice(site.cod.maxOrder)}. Please pay online.`
-        : "Cash on delivery isn't available right now. Please pay online.",
+      error: `Cash on delivery is available on orders up to ${formatPrice(site.cod.maxOrder)}. Please pay online.`,
       priced,
     };
+  }
+  if (data.expectedTotal !== priced.total + codFee) {
+    return { ok: false, error: "Your order total changed. Check the updated amount before paying.", priced };
   }
 
   const buyer = await resolveBuyer(data.email, data.address.fullName, data.locale);
@@ -117,7 +150,14 @@ export async function startCheckout(input: CheckoutInput): Promise<StartCheckout
     });
   }
 
-  const order = await createPendingOrder(userId, buyer.email, data, priced, codFee);
+  const order = await createPendingOrder(
+    userId,
+    buyer.email,
+    data,
+    { ...priced, shipping: priced.shipping },
+    parcel,
+    codFee
+  );
 
   const prefill = {
     name: data.address.fullName,
@@ -197,12 +237,4 @@ export async function confirmTestPayment(
 
   await markOrderPaid(order.id, { method: "TEST" });
   return { ok: true, orderNumber: order.orderNumber };
-}
-
-export async function getCheckoutConfig() {
-  return {
-    mode: checkoutPaymentMode,
-    freeShippingAbove: site.shipping.freeAbove,
-    cod: site.cod,
-  } as const;
 }

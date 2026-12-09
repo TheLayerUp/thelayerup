@@ -184,6 +184,90 @@ describe("shipOrder", () => {
   });
 });
 
+describe("quoteDelivery", () => {
+  it("quotes the packed cart for the destination and preserves the cheapest bookable courier", async () => {
+    const calls = fakeShiprocket({
+      "/auth/login": login,
+      "/courier/serviceability/": () => ({
+        json: {
+          status: 200,
+          data: {
+            available_courier_companies: [
+              { courier_company_id: 12, rate: 85.25 },
+              { courier_company_id: 15, rate: "72.48", blocked: 0 },
+              { courier_company_id: 25, rate: 30, blocked: 1 },
+              { courier_company_id: 30, rate: null },
+            ],
+          },
+        },
+      }),
+      "/orders/create/adhoc": () => ({ json: { shipment_id: 9 } }),
+      "/courier/assign/awb": () => ({ json: { response: { data: { awb_code: "TEST1234" } } } }),
+    });
+    const sr = await load();
+    const weight = sr.packedWeightGrams([
+      { weightGrams: 100, quantity: 2 },
+      { weightGrams: null, quantity: 3 },
+    ]);
+    const quote = await sr.quoteDelivery("110001", weight, 764, false);
+    expect(quote).toEqual({
+      ok: true,
+      amount: 73,
+      parcel: {
+        courierId: 15,
+        weight: 1.03,
+        length: 22,
+        breadth: 16,
+        height: 12,
+        pickupLocation: "Studio",
+      },
+    });
+    expect(Object.fromEntries(new URL(calls[1].url).searchParams)).toMatchObject({
+      pickup_postcode: "600001",
+      delivery_postcode: "110001",
+      weight: "1.03",
+      length: "22",
+      breadth: "16",
+      height: "12",
+      declared_value: "764",
+      cod: "0",
+    });
+    if (!quote.ok || !quote.parcel) throw new Error("Expected a quoted parcel");
+    vi.stubEnv("SHIPROCKET_BOX_CM", "35x35x35");
+    await sr.shipOrder(order, 2500, quote.parcel);
+    expect(calls[2].body).toMatchObject({ weight: 1.03, length: 22, breadth: 16, height: 12 });
+    expect(calls[3].body).toEqual({ shipment_id: 9, courier_id: 15 });
+  });
+
+  it("keeps the provider COD surcharge out of the quoted freight", async () => {
+    const calls = fakeShiprocket({
+      "/auth/login": login,
+      "/courier/serviceability/": () => ({
+        json: {
+          data: {
+            available_courier_companies: [
+              { courier_company_id: 4, rate: 130, cod_charges: 48, cod: 1 },
+              { courier_company_id: 5, rate: 60, cod: 0 },
+            ],
+          },
+        },
+      }),
+    });
+    expect(await (await load()).quoteDelivery("110001", 330, 500, true)).toMatchObject({ ok: true, amount: 82 });
+    expect(new URL(calls[1].url).searchParams.get("cod")).toBe("1");
+  });
+
+  it.each([
+    [{ status: 404, message: "Invalid pincode" }, "unserviceable"],
+    [{ data: { available_courier_companies: [] } }, "unserviceable"],
+    [{ data: { available_courier_companies: [{ courier_company_id: 1, rate: 0 }] } }, "unavailable"],
+    [{ message: "Unexpected provider response" }, "unavailable"],
+  ])("rejects missing rates in %j", async (json, reason) => {
+    fakeShiprocket({ "/auth/login": login, "/courier/serviceability/": () => ({ json }) });
+    expect(await (await load()).quoteDelivery("110001", 330, 500, false)).toEqual({ ok: false, reason });
+  });
+});
+
 describe("trackingEvents", () => {
   it("maps courier scans, newest first as Shiprocket returns them", async () => {
     const calls = fakeShiprocket({

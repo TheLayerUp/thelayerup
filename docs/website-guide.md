@@ -46,12 +46,12 @@ _Last reviewed: 5 December 2026._
 | **Stack** | Next.js 16.5 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · Auth.js 5 · Zod |
 | **Languages** | English, Hindi, Tamil (switcher in the footer) |
 
-Business settings (contact details, shipping fee, COD rules, referral rewards) live in
+Business settings (contact details, COD rules, referral rewards) live in
 `src/config/site.ts`:
 
 | Setting | Current value |
 |---|---|
-| Shipping | Free for online orders |
+| Shipping | Shiprocket quote based on the delivery pincode and packed order |
 | Cash on delivery | Off |
 | Returns window | 48 hours after delivery, for damage, defects, wrong or missing items |
 | Order numbers | `TLU-XXXXXX` |
@@ -350,6 +350,10 @@ More: [deployment.md](deployment.md), [configuration.md](configuration.md).
 More: [payments.md](payments.md).
 
 ### Shiprocket (shipping)
+- **Rates:** enter a pincode in the cart for an estimate. Checkout uses the cheapest available
+  Shiprocket courier for the packed order and rounds the rate up to a whole rupee. It refreshes
+  the rate before payment and asks the shopper to review any changed total. If Shiprocket cannot
+  quote the parcel, payment stays disabled. Courier booking uses the saved quote's courier and parcel.
 - **Live:** pincode delivery estimate on product pages; **Book courier & get AWB** and **Print
   shipping label** on each admin order page; courier scans on `/track`.
 - **Setup:** pickup location **"Home"**, pincode **600097**. Default box 20×15×10 cm

@@ -22,7 +22,7 @@ without it (`src/server/env.ts`).
 | `STORE_NOTIFY_EMAIL` | strongly recommended | warns | Receives new orders, custom requests, contact messages, and alerts for oversold or mismatched payments. |
 | `CRON_SECRET` | ✅ | warns | Bearer token Vercel Cron sends to `/api/cron/cleanup`. `openssl rand -hex 32`. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional | — | Enables "Continue with Google". Redirect URI: `https://thelayerup.in/api/auth/callback/google`. |
-| `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_PINCODE` | optional | — | Shiprocket API user and pickup pincode. When all three are set: live pincode ETAs on product pages, *Book courier & get AWB* and label printing on the admin order page, and courier scans on `/track`. Optional: `SHIPROCKET_PICKUP_LOCATION` (default `Primary`), `SHIPROCKET_BOX_CM` (default `20x15x10`). |
+| `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_PINCODE` | required for real checkout | — | Shiprocket API user and pickup pincode. Required to quote shipping in the cart and before payment. Also used for ETAs, courier booking, labels and tracking. Optional: `SHIPROCKET_PICKUP_LOCATION` (default `Primary`), `SHIPROCKET_BOX_CM` (default `20x15x10`). |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | for `db:seed` only | — | Creates/promotes the admin. ≥ 12 chars on non-local DBs. |
 | `SEED_SAMPLE_PRODUCTS` | — | — | `true` to seed the 12 sample products into a non-local DB. |
 
@@ -35,7 +35,6 @@ without it (`src/server/env.ts`).
 | `orderPrefix` | `TLU` → `TLU-7K3QX9` |
 | `contact.email / phone / whatsapp / city` | Footer, contact page, error page, emails |
 | `social.instagram` | Footer link |
-| `shipping.freeAbove / flatRate` | `shippingFor()` applies the flat rate below the threshold. `freeAbove: null` applies the flat rate to every order. The current rate is ₹0. |
 | `cod.enabled / fee / maxOrder` | Cash on delivery. Currently **off**; checkout hides the option and the server refuses COD |
 | `features.blog / newsletter / referral / wishlist / push` | Switched-off features (all `false`). The code stays; set a flag to `true` to bring one back |
 

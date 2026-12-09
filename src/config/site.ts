@@ -15,11 +15,6 @@ export const site = {
     instagram: "https://www.instagram.com/thelayerup.in/",
     instagramHandle: "@thelayerup.in",
   },
-  shipping: {
-    /** Orders at or above this subtotal ship free. Null applies the flat rate to every order. */
-    freeAbove: null as number | null,
-    flatRate: 0,
-  },
   // Cash on delivery: off for now. ⚠️ Fee and cap are starting values; tune them to your courier's COD charges.
   cod: {
     enabled: false,
@@ -60,18 +55,3 @@ export const contactLinks = {
   instagramDm: `https://ig.me/m/${site.social.instagramHandle.slice(1)}`,
   phone: `tel:${site.contact.phone.replace(/\s/g, "")}`,
 };
-
-export function shippingFor(
-  subtotal: number,
-  rule: { freeAbove: number | null; flatRate: number } = site.shipping
-): number {
-  if (subtotal === 0) return 0;
-  return rule.freeAbove !== null && subtotal >= rule.freeAbove ? 0 : rule.flatRate;
-}
-
-export function describeShippingPrice(): string {
-  const { flatRate, freeAbove } = site.shipping;
-  if (flatRate === 0) return "Shipping is free for online orders.";
-  if (freeAbove === null) return `Shipping costs ₹${flatRate} per order.`;
-  return `Shipping is free on orders of ₹${freeAbove} or more after discounts. Shipping costs ₹${flatRate} below that.`;
-}
