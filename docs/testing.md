@@ -24,7 +24,7 @@ Pure logic where a bug costs money or security:
 | Spec | Scenarios |
 |---|---|
 | `storefront.spec.ts` | Home renders (desktop + **mobile**), catalogue filter + search, product page JSON-LD, cart drawer quantities and free-shipping message, 404, security headers, checkout requires sign-in |
-| `checkout.spec.ts` | **Full money path:** register → 2 products → `WELCOME10` → exact totals (₹848 − ₹84 + ₹79 = ₹843) → pay → success → cart cleared → account lists order → admin ships with AWB → delivers → guest tracking shows AWB but not the address → customer posts a verified review. Customer is blocked from `/admin`. |
+| `checkout.spec.ts` | **Full money path:** register → 2 products → `WELCOME10` → exact totals (₹848 − ₹84 = ₹764 with free shipping) → pay → success → cart cleared → account lists order → admin ships with AWB → delivers → guest tracking shows AWB but not the address → customer posts a verified review. Customer is blocked from `/admin`. |
 | `auth.spec.ts` | Password reset end to end via the dev outbox (link single-use, old password rejected), no account enumeration, login rate limiting |
 | `admin.spec.ts` | Dashboard KPIs + chart, product form rejects unsupported image hosts, coupons listed |
 

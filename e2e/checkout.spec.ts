@@ -22,12 +22,12 @@ test("purchase → fulfil → track → review", async ({ browser }) => {
   await customer.getByRole("button", { name: "Apply" }).click();
   await expect(customer.getByText("WELCOME10 applied")).toBeVisible();
 
-  // ₹299 + ₹549 = ₹848 → 10% = ₹84 off → ₹764 + ₹79 shipping (below ₹999) = ₹843
+  // ₹299 + ₹549 = ₹848, then ₹84 off gives ₹764 with free shipping.
   const summary = customer.locator("aside dl");
   await expect(summary).toContainText("₹848");
   await expect(summary).toContainText("−₹84");
-  await expect(summary).toContainText("₹79");
-  await expect(summary).toContainText("₹843");
+  await expect(summary.getByText("Free", { exact: true })).toBeVisible();
+  await expect(summary.getByText("₹764", { exact: true })).toBeVisible();
 
   const orderNumber = await pay(customer);
   await expect(customer.getByText(/Your order is confirmed/)).toBeVisible();

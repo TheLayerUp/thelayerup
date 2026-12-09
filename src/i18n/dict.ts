@@ -1,13 +1,13 @@
 // UI strings (English, Hindi, Tamil) for the store chrome (navigation, homepage hero, contact button, footer).
 // Covers the shopping path (catalogue, product page, cart, checkout). Product names and
 // descriptions are catalogue data entered in English — see docs/roadmap.md.
-// `{ship}` is replaced with the flat shipping rate and `{free}` with the free-shipping threshold (when there is one); `{amount}` is filled in by the caller.
+// `{amount}` is filled in by the caller.
 
 export const LANGS = ["en", "hi", "ta"] as const;
 export type Lang = (typeof LANGS)[number];
 
 const en = {
-  announce: "Printed to order in Chennai · Flat {ship} shipping across India",
+  announce: "Printed to order in Chennai · Ships across India",
   "nav.shop": "Shop",
   "nav.custom": "Custom Print",
   "nav.track": "Track Order",
@@ -20,7 +20,7 @@ const en = {
   "hero.sub": "Lamps, planters, desk gear and gifts, designed in-house and printed layer by layer.",
   "hero.shop": "Shop the collection",
   "hero.custom": "Get a custom print",
-  "hero.note": "UPI, cards & net banking · Flat {ship} shipping",
+  "hero.note": "UPI, cards & net banking",
   "hero.eyebrow": "ideas, layered into real life",
   "hero.carousel": "Our latest prints",
   "reel.view": "View product",
@@ -68,7 +68,7 @@ const en = {
   "pdp.colour": "Colour",
   "pdp.dimensions": "Dimensions",
   "pdp.weight": "Weight",
-  "pdp.trustShipping": "Flat {ship} shipping across India",
+  "pdp.trustShipping": "Ships across India",
   "pdp.trustSecure": "Secure Razorpay checkout",
   "pdp.trustPrinted": "Printed to order in 2–4 days",
   "pdp.reviews": "Reviews",
@@ -140,7 +140,7 @@ const en = {
 export type Key = keyof typeof en;
 
 const hi: Record<Key, string> = {
-  announce: "चेन्नई में ऑर्डर पर प्रिंट · पूरे भारत में {ship} फ़्लैट शिपिंग",
+  announce: "चेन्नई में ऑर्डर पर प्रिंट · पूरे भारत में डिलीवरी",
   "nav.shop": "शॉप",
   "nav.custom": "कस्टम प्रिंट",
   "nav.track": "ऑर्डर ट्रैक करें",
@@ -153,7 +153,7 @@ const hi: Record<Key, string> = {
   "hero.sub": "लैंप, प्लांटर, डेस्क एक्सेसरीज़ और गिफ़्ट — हमारे स्टूडियो में डिज़ाइन और परत-दर-परत प्रिंट किए गए।",
   "hero.shop": "कलेक्शन देखें",
   "hero.custom": "कस्टम प्रिंट बनवाएँ",
-  "hero.note": "UPI, कार्ड और नेट बैंकिंग · {ship} फ़्लैट शिपिंग",
+  "hero.note": "UPI, कार्ड और नेट बैंकिंग",
   "hero.eyebrow": "विचार, परत-दर-परत असल ज़िंदगी में",
   "hero.carousel": "हमारे नए प्रिंट",
   "reel.view": "प्रोडक्ट देखें",
@@ -201,7 +201,7 @@ const hi: Record<Key, string> = {
   "pdp.colour": "रंग",
   "pdp.dimensions": "आकार",
   "pdp.weight": "वज़न",
-  "pdp.trustShipping": "पूरे भारत में {ship} फ़्लैट शिपिंग",
+  "pdp.trustShipping": "पूरे भारत में डिलीवरी",
   "pdp.trustSecure": "सुरक्षित Razorpay पेमेंट",
   "pdp.trustPrinted": "2–4 दिन में ऑर्डर पर प्रिंट",
   "pdp.reviews": "रिव्यू",
@@ -271,7 +271,7 @@ const hi: Record<Key, string> = {
 };
 
 const ta: Record<Key, string> = {
-  announce: "சென்னையில் ஆர்டருக்கு ஏற்ப அச்சிடப்படுகிறது · இந்தியா முழுவதும் {ship} நிலையான ஷிப்பிங்",
+  announce: "சென்னையில் ஆர்டருக்கு ஏற்ப அச்சிடப்படுகிறது · இந்தியா முழுவதும் டெலிவரி",
   "nav.shop": "கடை",
   "nav.custom": "கஸ்டம் பிரிண்ட்",
   "nav.track": "ஆர்டர் நிலை",
@@ -285,7 +285,7 @@ const ta: Record<Key, string> = {
     "விளக்குகள், செடித் தொட்டிகள், மேசைப் பொருட்கள், பரிசுகள் — எங்கள் ஸ்டுடியோவில் வடிவமைத்து அடுக்கு அடுக்காக அச்சிடப்பட்டவை.",
   "hero.shop": "கலெக்‌ஷனைப் பாருங்கள்",
   "hero.custom": "கஸ்டம் பிரிண்ட் பெறுங்கள்",
-  "hero.note": "UPI, கார்டு & நெட் பேங்கிங் · {ship} நிலையான ஷிப்பிங்",
+  "hero.note": "UPI, கார்டு & நெட் பேங்கிங்",
   "hero.eyebrow": "யோசனைகள், அடுக்கு அடுக்காக நிஜமாக",
   "hero.carousel": "எங்கள் புதிய பிரிண்ட்கள்",
   "reel.view": "பொருளைப் பாருங்கள்",
@@ -333,7 +333,7 @@ const ta: Record<Key, string> = {
   "pdp.colour": "நிறம்",
   "pdp.dimensions": "அளவுகள்",
   "pdp.weight": "எடை",
-  "pdp.trustShipping": "இந்தியா முழுவதும் {ship} நிலையான ஷிப்பிங்",
+  "pdp.trustShipping": "இந்தியா முழுவதும் டெலிவரி",
   "pdp.trustSecure": "பாதுகாப்பான Razorpay செக்அவுட்",
   "pdp.trustPrinted": "2–4 நாட்களில் அச்சிடப்படும்",
   "pdp.reviews": "மதிப்புரைகள்",

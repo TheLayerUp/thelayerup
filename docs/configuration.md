@@ -35,7 +35,7 @@ without it (`src/server/env.ts`).
 | `orderPrefix` | `TLU` → `TLU-7K3QX9` |
 | `contact.email / phone / whatsapp / city` | Footer, contact page, error page, emails |
 | `social.instagram` | Footer link |
-| `shipping.freeAbove / flatRate` | Shipping rule — `shippingFor()`. `freeAbove: null` (current) = flat ₹79 on every order, no free shipping |
+| `shipping.freeAbove / flatRate` | `shippingFor()` applies the flat rate below the threshold. `freeAbove: null` applies the flat rate to every order. The current rate is ₹0. |
 | `cod.enabled / fee / maxOrder` | Cash on delivery. Currently **off**; checkout hides the option and the server refuses COD |
 | `features.blog / newsletter / referral / wishlist / push` | Switched-off features (all `false`). The code stays; set a flag to `true` to bring one back |
 

@@ -16,9 +16,9 @@ export const site = {
     instagramHandle: "@thelayerup.in",
   },
   shipping: {
-    /** Orders at or above this subtotal ship free; null = no free shipping (flat rate on every order). */
+    /** Orders at or above this subtotal ship free. Null applies the flat rate to every order. */
     freeAbove: null as number | null,
-    flatRate: 79,
+    flatRate: 0,
   },
   // Cash on delivery: off for now. ⚠️ Fee and cap are starting values; tune them to your courier's COD charges.
   cod: {
@@ -67,4 +67,11 @@ export function shippingFor(
 ): number {
   if (subtotal === 0) return 0;
   return rule.freeAbove !== null && subtotal >= rule.freeAbove ? 0 : rule.flatRate;
+}
+
+export function describeShippingPrice(): string {
+  const { flatRate, freeAbove } = site.shipping;
+  if (flatRate === 0) return "Shipping is free for online orders.";
+  if (freeAbove === null) return `Shipping costs ₹${flatRate} per order.`;
+  return `Shipping is free on orders of ₹${freeAbove} or more after discounts. Shipping costs ₹${flatRate} below that.`;
 }

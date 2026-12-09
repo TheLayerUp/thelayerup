@@ -2,8 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import { site } from "@/config/site";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { LANGS, dict, type Key, type Lang } from "./dict";
 
 /** Short label for the navbar button, full name for the menu, and the BCP 47 tag for <html lang>. */
@@ -49,13 +48,7 @@ export function useLang() {
 
 export function useT() {
   const { lang } = useLang();
-  return useCallback(
-    (key: Key) =>
-      dict[lang][key]
-        .replace("{ship}", formatPrice(site.shipping.flatRate))
-        .replace("{free}", formatPrice(site.shipping.freeAbove ?? 0)),
-    [lang]
-  );
+  return useCallback((key: Key) => dict[lang][key], [lang]);
 }
 
 /** Catalogue content: the Hindi version when the store is in हिं and one was entered, else English (Tamil has no catalogue translations yet). */

@@ -47,6 +47,11 @@ describe("couponProblem", () => {
 });
 
 describe("shippingFor", () => {
+  it("charges no shipping under the store's current rule", () => {
+    expect(shippingFor(59)).toBe(0);
+    expect(shippingFor(999)).toBe(0);
+  });
+
   it("is free from the threshold and flat below", () => {
     const rule = { freeAbove: 999, flatRate: 79 };
     expect(shippingFor(999, rule)).toBe(0);

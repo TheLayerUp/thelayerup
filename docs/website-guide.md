@@ -51,7 +51,7 @@ Business settings (contact details, shipping fee, COD rules, referral rewards) l
 
 | Setting | Current value |
 |---|---|
-| Shipping | ₹79 flat per order |
+| Shipping | Free for online orders |
 | Cash on delivery | Off |
 | Returns window | 48 hours after delivery, for damage, defects, wrong or missing items |
 | Order numbers | `TLU-XXXXXX` |

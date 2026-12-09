@@ -10,7 +10,7 @@ features is in the [roadmap](roadmap.md).
 | Home | `/` | Hero, bento category grid, bestsellers (featured products), how it works, real customer reviews (hidden until there are some), custom-print CTA, newsletter signup. | `app/(storefront)/page.tsx`, `components/home/*` |
 | Catalogue | `/products` | Search (`?q=`), category chips, material filter, sort (featured / newest / price ↑↓), in-stock toggle. Filters live in the URL so results are shareable and cacheable. | `app/(storefront)/products/page.tsx`, `components/catalog/CatalogFilters.tsx`, `server/queries/catalog.ts` |
 | Product page | `/products/[slug]` | Gallery, price + compare-at price, discount badge, highlights, specs, quantity, **Add to cart** / **Buy now**, low-stock nudge, verified reviews with average rating, related products, Product JSON-LD for Google. | `app/(storefront)/products/[slug]/page.tsx`, `components/catalog/*` |
-| Cart | drawer + `/cart` | Persisted in `localStorage`, quantity capped at stock (and 20), free-shipping progress bar. | `stores/cart-store.ts`, `components/layout/CartDrawer.tsx`, `components/checkout/CartView.tsx` |
+| Cart | drawer + `/cart` | Persisted in `localStorage`, quantity capped at stock (and 20), totals shown on the cart page. | `stores/cart-store.ts`, `components/layout/CartDrawer.tsx`, `components/checkout/CartView.tsx` |
 | Checkout | `/checkout` | Sign-in required. Saved addresses or new address (Indian states, pincode/phone validation), optional save, order notes, coupon codes, live server-side pricing, Razorpay Checkout (UPI, cards, net banking, wallets). | `components/checkout/CheckoutForm.tsx`, `server/actions/checkout.ts` |
 | Order confirmation | `/checkout/success?order=` | Status timeline, items, totals, address; confirmation email sent. | `components/orders/OrderView.tsx` |
 | Account | `/account` | Order history, saved addresses (make default / remove), sign out. | `app/(storefront)/account/page.tsx` |
@@ -58,8 +58,7 @@ Sent via Resend when `RESEND_API_KEY` is set; otherwise logged and written to th
 
 | Rule | Value |
 |---|---|
-| Free shipping | orders ≥ ₹999 (after discount) |
-| Flat shipping | ₹79 below that |
+| Shipping | Free for online orders |
 | Max quantity per item | 20 (and never above stock) |
 | Order number prefix | `TLU` |
 | Seeded coupons | `WELCOME10` (10%, max ₹300), `FLAT150` (₹150 off ₹1,499+) |

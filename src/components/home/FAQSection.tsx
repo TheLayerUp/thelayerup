@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { site } from "@/config/site";
-import { formatPrice } from "@/lib/utils";
+import { describeShippingPrice } from "@/config/site";
 import SectionHeading from "./SectionHeading";
 
 const faqs = [
@@ -11,10 +10,7 @@ const faqs = [
   },
   {
     q: "How much is shipping?",
-    a:
-      site.shipping.freeAbove === null
-        ? `A flat ${formatPrice(site.shipping.flatRate)} per order, anywhere in India, with tracking.`
-        : `Shipping is free on orders over ${formatPrice(site.shipping.freeAbove)}. Below that, it's a flat ${formatPrice(site.shipping.flatRate)}.`,
+    a: describeShippingPrice(),
   },
   {
     q: "What materials do you print with?",
