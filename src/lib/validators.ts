@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { PINCODE_PATTERN } from "@/config/india";
+import { site } from "@/config/site";
+import { customSpecSchema } from "@/lib/customizer";
 
 const indianPhone = z
   .string()
@@ -18,8 +20,10 @@ export const addressSchema = z.object({
 });
 
 export const cartLineSchema = z.object({
-  productId: z.string().min(1),
+  // For personalised prints this is the cart key (see customKey), not a database id.
+  productId: z.string().min(1).max(200),
   quantity: z.number().int().min(1).max(20),
+  custom: customSpecSchema.optional(),
 });
 
 export const checkoutSchema = z.object({
@@ -60,7 +64,9 @@ export const productSchema = z.object({
   nameHi: z.string().trim().max(160).optional(),
   descriptionHi: z.string().trim().max(5000).optional(),
   features: z.string().optional(),
-  price: z.coerce.number().int("Whole rupees only").positive("Price must be positive"),
+  price: site.features.pricing
+    ? z.coerce.number().int("Whole rupees only").positive("Price must be positive")
+    : z.coerce.number().int("Whole rupees only").min(0, "Price cannot be negative"),
   compareAtPrice: z.coerce
     .number()
     .int()

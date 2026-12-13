@@ -30,6 +30,8 @@ export const site = {
   // Features switched off until there's demand for them (see docs/site-review-2026-12.md, section 6).
   // The code stays; flip a flag to bring a feature back.
   features: {
+    /** Show product prices and online cart/checkout; when off, shoppers ask via WhatsApp or Instagram. */
+    pricing: false,
     blog: false,
     newsletter: false,
     referral: false,
@@ -48,9 +50,14 @@ export const site = {
   },
 } as const;
 
+/** Pre-filled WhatsApp chat link for enquiries. */
+export function whatsappLink(message: string) {
+  return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
+}
+
 /** One-tap contact links, shared by the floating contact button, footer and contact page. */
 export const contactLinks = {
-  whatsapp: `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(`Hi ${site.name}! I have a question.`)}`,
+  whatsapp: whatsappLink(`Hi ${site.name}! I have a question.`),
   instagram: site.social.instagram,
   instagramDm: `https://ig.me/m/${site.social.instagramHandle.slice(1)}`,
   phone: `tel:${site.contact.phone.replace(/\s/g, "")}`,

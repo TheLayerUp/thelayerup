@@ -1,4 +1,5 @@
-import { Package, Truck, CreditCard, Sparkles } from "lucide-react";
+import { Package, Truck, CreditCard, MessageCircle, Sparkles } from "lucide-react";
+import { site } from "@/config/site";
 import SectionHeading from "./SectionHeading";
 
 const steps = [
@@ -7,7 +8,13 @@ const steps = [
     title: "Pick or imagine",
     description: "Choose from the collection or send us your own idea or 3D file.",
   },
-  { icon: CreditCard, title: "Pay securely", description: "UPI, cards, net banking or wallets — all via Razorpay." },
+  site.features.pricing
+    ? { icon: CreditCard, title: "Pay securely", description: "UPI, cards, net banking or wallets — all via Razorpay." }
+    : {
+        icon: MessageCircle,
+        title: "Chat & confirm",
+        description: "Message us on WhatsApp or Instagram for pricing, colour options and custom touches.",
+      },
   {
     icon: Package,
     title: "We print & pack",

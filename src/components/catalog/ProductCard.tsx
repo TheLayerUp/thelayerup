@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/badge";
 import { useCartStore } from "@/stores/cart-store";
+import { site } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
 import type { ProductCardData } from "@/server/queries/catalog";
 import { useLocalized, useT } from "@/i18n/LanguageProvider";
@@ -18,6 +19,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
   const name = loc(product.name, nameHi);
   const category = loc(product.category, product.categoryHi);
   const soldOut = stock <= 0;
+  const showPricing = site.features.pricing;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -25,7 +27,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
     toast.success(`${name} added to cart`);
   };
 
-  const discount = compareAtPrice ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
+  const discount = showPricing && compareAtPrice ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
 
   return (
     <Link href={`/products/${slug}`} className="group block">
@@ -41,9 +43,9 @@ export default function ProductCard({ product, priority }: { product: ProductCar
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {isNew && <Badge className="bg-foreground text-background">{t("card.new")}</Badge>}
           {discount > 0 && <Badge>-{discount}%</Badge>}
-          {soldOut && <Badge variant="secondary">{t("card.soldOut")}</Badge>}
+          {showPricing && soldOut && <Badge variant="secondary">{t("card.soldOut")}</Badge>}
         </div>
-        {!soldOut && (
+        {showPricing && !soldOut && (
           <button
             onClick={handleAdd}
             aria-label={`Add ${name} to cart`}
@@ -62,12 +64,16 @@ export default function ProductCard({ product, priority }: { product: ProductCar
         <h3 className="mt-1 line-clamp-1 text-sm font-semibold transition-colors group-hover:text-primary-strong sm:text-base">
           {name}
         </h3>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-bold">{formatPrice(price)}</span>
-          {compareAtPrice && (
-            <span className="text-sm text-muted-foreground line-through">{formatPrice(compareAtPrice)}</span>
-          )}
-        </div>
+        {showPricing ? (
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-bold">{formatPrice(price)}</span>
+            {compareAtPrice && (
+              <span className="text-sm text-muted-foreground line-through">{formatPrice(compareAtPrice)}</span>
+            )}
+          </div>
+        ) : (
+          <p className="mt-1 text-xs font-medium text-primary-strong">{t("card.inquire")}</p>
+        )}
       </div>
     </Link>
   );

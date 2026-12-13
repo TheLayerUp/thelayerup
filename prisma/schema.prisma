@@ -253,6 +253,8 @@ model OrderItem {
   // Snapshot so order history survives product edits/deletion
   productName     String
   productImage    String?
+  // Personalised name prints (/customize): the design spec the shopper approved.
+  customization   Json?
 
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

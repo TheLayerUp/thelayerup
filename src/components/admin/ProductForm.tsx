@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { saveProduct } from "@/server/actions/admin";
+import { site } from "@/config/site";
 import type { FormState } from "@/server/actions/public";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -109,12 +110,17 @@ export default function ProductForm({
             id="price"
             name="price"
             type="number"
-            min={1}
+            min={site.features.pricing ? 1 : 0}
             step={1}
             defaultValue={initial.price}
-            required
+            required={site.features.pricing}
             error={e.price}
           />
+          {!site.features.pricing && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Hidden on the storefront — optional for internal reference.
+            </p>
+          )}
         </div>
         <div>
           <Label htmlFor="compareAtPrice">Compare-at price (₹)</Label>

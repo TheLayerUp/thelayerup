@@ -16,6 +16,7 @@ features is in the [roadmap](roadmap.md).
 | Account | `/account` | Order history, saved addresses (make default / remove), sign out. | `app/(storefront)/account/page.tsx` |
 | Order detail + reviews | `/account/orders/[orderNumber]` | Full order view; once **delivered**, the customer can rate and review each item (verified purchase). | `components/orders/ReviewForm.tsx`, `server/actions/account.ts` |
 | Order tracking | `/track` | Order number + email → status timeline, courier + AWB link. Address is hidden. Rate limited. | `app/(storefront)/track/page.tsx` |
+| Name designer | `/customize` | Name keychain or desk name stand: type a name, pick font, PLA+ colours and size, rotate a live 3D preview (three.js), add to cart. Priced on the server from `config/customizer.ts`; the design is saved on the order item (`customization`) and shown in the item name. Admins get a **Download STL** button, and every order shows a "View design in 3D" link. | `components/customizer/*`, `lib/customizer.ts` |
 | Custom print request | `/custom-order` | Description, material, quantity, budget, deadline, link to a 3D file. Store owner is notified. | `components/forms/InquiryForms.tsx` |
 | Contact | `/contact` | Contact form (owner notified), email/phone/WhatsApp links. | same |
 | About | `/about` | Story, values, process. | `app/(storefront)/about/page.tsx` |

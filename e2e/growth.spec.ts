@@ -92,6 +92,7 @@ test("referral, COD order, reward and return request", async ({ browser }) => {
 });
 
 test("paid order, delivery and return request", async ({ browser }) => {
+  test.skip(!site.features.pricing, "Online pricing & checkout are switched off in site.ts");
   const email = uniqueEmail("returns");
   const customer = await (await browser.newContext()).newPage();
   await register(customer, { email, password: randomPassword(), next: "/products/ripple-bud-vase" });
@@ -206,6 +207,11 @@ test("a shopper browsing in Hindi sees Hindi catalogue text and gets Hindi email
   // Seeded Hindi product + category names replace the English ones.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("मून लैंप मिनी");
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("लैंप और लाइटिंग");
+
+  if (!site.features.pricing) {
+    await expect(page.getByRole("link", { name: "WhatsApp पर क़ीमत पूछें" })).toBeVisible();
+    return;
+  }
 
   await page.getByRole("button", { name: "अभी ख़रीदें" }).click();
   await page.waitForURL("**/checkout");

@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Star, Truck, ShieldCheck, Hammer, ChevronRight } from "lucide-react";
+import { Star, Truck, ShieldCheck, Hammer, ChevronRight, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InstagramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
 import ProductGrid from "@/components/catalog/ProductGrid";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import AddToCart from "@/components/catalog/AddToCart";
@@ -17,7 +19,7 @@ import { prisma } from "@/server/db";
 import { getSession } from "@/server/session";
 import { getProductBySlug, getRelatedProducts } from "@/server/queries/catalog";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { site } from "@/config/site";
+import { contactLinks, site, whatsappLink } from "@/config/site";
 import { isVideoUrl } from "@/lib/media";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -44,10 +46,16 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const discount = product.compareAtPrice
-    ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
-    : 0;
+  const showPricing = site.features.pricing;
+  const discount =
+    showPricing && product.compareAtPrice
+      ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+      : 0;
   const related = await getRelatedProducts(product.id, product.categoryId);
+  const productUrl = `${site.url}/products/${product.slug}`;
+  const whatsappEnquiry = whatsappLink(
+    `Hi ${site.name}! I'm interested in "${product.name}" (${productUrl}). Could you share the price and availability?`
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -57,13 +65,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
     image: product.imageUrls.filter((u) => !isVideoUrl(u)).map((u) => new URL(u, site.url).toString()),
     sku: product.id,
     brand: { "@type": "Brand", name: site.name },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: product.price,
-      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site.url}/products/${product.slug}`,
-    },
+    ...(showPricing
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: product.price,
+            availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            url: productUrl,
+          },
+        }
+      : {}),
     ...(product.reviewCount > 0 && {
       aggregateRating: {
         "@type": "AggregateRating",
@@ -110,7 +122,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
         <div>
           <div className="flex flex-wrap gap-2">
             {discount > 0 && <Badge>-{discount}% off</Badge>}
-            {product.stock === 0 && <Badge variant="secondary">Sold out</Badge>}
+            {showPricing && product.stock === 0 && <Badge variant="secondary">Sold out</Badge>}
           </div>
           <h1 className="mt-3 text-3xl font-bold sm:text-4xl">
             <L en={product.name} hi={product.nameHi} />
@@ -123,15 +135,24 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             </a>
           )}
 
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-3xl font-bold">{formatPrice(product.price)}</span>
-            {product.compareAtPrice && (
-              <span className="text-lg text-muted-foreground line-through">{formatPrice(product.compareAtPrice)}</span>
-            )}
-            <span className="text-xs text-muted-foreground">
-              <T k="pdp.taxes" />
-            </span>
-          </div>
+          {showPricing ? (
+            <div className="mt-5 flex items-baseline gap-3">
+              <span className="text-3xl font-bold">{formatPrice(product.price)}</span>
+              {product.compareAtPrice && (
+                <span className="text-lg text-muted-foreground line-through">
+                  {formatPrice(product.compareAtPrice)}
+                </span>
+              )}
+              <span className="text-xs text-muted-foreground">
+                <T k="pdp.taxes" />
+              </span>
+            </div>
+          ) : (
+            <p className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/8 px-4 py-2.5 text-sm text-foreground">
+              <MessageCircle className="h-4 w-4 shrink-0 text-primary" />
+              <T k="pdp.priceNote" />
+            </p>
+          )}
 
           <p className="mt-6 leading-relaxed whitespace-pre-line text-muted-foreground">
             <L en={product.description} hi={product.descriptionHi} />
@@ -150,21 +171,46 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1">
-              <AddToCart
-                product={{
-                  id: product.id,
-                  slug: product.slug,
-                  name: product.name,
-                  nameHi: product.nameHi,
-                  price: product.price,
-                  image: product.coverImage,
-                  maxStock: product.stock,
-                }}
-              />
-              {product.stock > 0 && product.stock <= product.lowStockAt && (
-                <p className="mt-3 text-sm font-medium text-warning">
-                  Only {product.stock} left — each batch is printed in small runs.
-                </p>
+              {showPricing ? (
+                <>
+                  <AddToCart
+                    product={{
+                      id: product.id,
+                      slug: product.slug,
+                      name: product.name,
+                      nameHi: product.nameHi,
+                      price: product.price,
+                      image: product.coverImage,
+                      maxStock: product.stock,
+                    }}
+                  />
+                  {product.stock > 0 && product.stock <= product.lowStockAt && (
+                    <p className="mt-3 text-sm font-medium text-warning">
+                      Only {product.stock} left — each batch is printed in small runs.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href={whatsappEnquiry}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: "glow", size: "xl", className: "w-full sm:flex-1" })}
+                  >
+                    <WhatsAppIcon className="h-5 w-5" />
+                    <T k="pdp.inquireWhatsapp" />
+                  </a>
+                  <a
+                    href={contactLinks.instagramDm}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: "outline", size: "xl", className: "w-full sm:flex-1" })}
+                  >
+                    <InstagramIcon className="h-5 w-5" />
+                    <T k="pdp.inquireInstagram" />
+                  </a>
+                </div>
               )}
             </div>
             {site.features.wishlist && (
@@ -174,7 +220,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             )}
           </div>
 
-          {product.stock > 0 && <PincodeCheck />}
+          {(product.stock > 0 || !showPricing) && <PincodeCheck />}
 
           {specs.length > 0 && (
             <dl className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-surface p-5">
@@ -192,7 +238,10 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
           <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs text-muted-foreground">
             {[
               { icon: Truck, label: "pdp.trustShipping" },
-              { icon: ShieldCheck, label: "pdp.trustSecure" },
+              {
+                icon: showPricing ? ShieldCheck : MessageCircle,
+                label: showPricing ? "pdp.trustSecure" : "pdp.trustChat",
+              },
               { icon: Hammer, label: "pdp.trustPrinted" },
             ].map((b) => (
               <div key={b.label} className="flex flex-col items-center gap-2 rounded-2xl border border-border p-3">

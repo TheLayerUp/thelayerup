@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { site } from "@/config/site";
 import { ADMIN, fillAddress, login, pay, randomPassword, register, resetRateLimits, uniqueEmail } from "./helpers";
 
 /**
@@ -6,6 +7,7 @@ import { ADMIN, fillAddress, login, pay, randomPassword, register, resetRateLimi
  * and delivers, the customer tracks it and leaves a verified review.
  */
 test("purchase → fulfil → track → review", async ({ browser }) => {
+  test.skip(!site.features.pricing, "Online pricing & checkout are switched off in site.ts");
   const email = uniqueEmail("buyer");
   const password = randomPassword();
 
@@ -76,6 +78,7 @@ test("purchase → fulfil → track → review", async ({ browser }) => {
  * must not expose the address (the link carries just order number + email).
  */
 test("guest buys without an account @mobile", async ({ page }) => {
+  test.skip(!site.features.pricing, "Online pricing & checkout are switched off in site.ts");
   const email = uniqueEmail("guest");
   await page.goto("/products/ripple-bud-vase");
   await page.getByRole("button", { name: "Add to cart" }).click();

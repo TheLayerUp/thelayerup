@@ -6,6 +6,7 @@ import ProductGrid, { ProductGridSkeleton } from "@/components/catalog/ProductGr
 import CatalogFilters from "@/components/catalog/CatalogFilters";
 import { buttonVariants } from "@/components/ui/button";
 import { T } from "@/i18n/LanguageProvider";
+import { site } from "@/config/site";
 import { getCatalog, getCategories, getMaterials, type CatalogSort } from "@/server/queries/catalog";
 
 export const metadata: Metadata = {
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
   description: "Browse 3D printed lamps, planters, desk accessories, keychains and gifts.",
 };
 
-const SORTS: CatalogSort[] = ["featured", "newest", "price-asc", "price-desc"];
+const SORTS: CatalogSort[] = site.features.pricing
+  ? ["featured", "newest", "price-asc", "price-desc"]
+  : ["featured", "newest"];
 
 function one(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;

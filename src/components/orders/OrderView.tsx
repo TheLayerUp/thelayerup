@@ -1,9 +1,17 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Check, ExternalLink } from "lucide-react";
 import type { Order, OrderItem, OrderStatus, Shipping } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatDate, formatPrice } from "@/lib/utils";
 import { PLACEHOLDER_IMAGE } from "@/server/queries/catalog";
+import { customSpecSchema, designerUrl, type CustomSpec } from "@/lib/customizer";
+
+/** The saved design of a personalised item, if it still parses. */
+function designOf(item: OrderItem): CustomSpec | null {
+  const parsed = customSpecSchema.safeParse(item.customization);
+  return parsed.success ? (parsed.data as CustomSpec) : null;
+}
 
 const STEPS: { status: OrderStatus; label: string }[] = [
   { status: "PAID", label: "Order placed" },
@@ -125,6 +133,14 @@ export default function OrderView({ order, showAddress = true }: { order: FullOr
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{item.productName}</p>
+                  {designOf(item) && (
+                    <Link
+                      href={designerUrl(designOf(item)!)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary-strong hover:underline"
+                    >
+                      View design in 3D <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  )}
                   <p className="text-muted-foreground">
                     Qty {item.quantity} × {formatPrice(item.priceAtPurchase)}
                   </p>

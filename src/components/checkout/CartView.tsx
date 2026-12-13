@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
+import { cartItemHref, cartLine, cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
 import { formatPrice } from "@/lib/utils";
 import { PINCODE_PATTERN } from "@/config/india";
 import { quoteCart } from "@/server/actions/checkout";
@@ -46,7 +46,7 @@ export default function CartView() {
       try {
         const quote = await quoteCart({
           pincode,
-          items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+          items: items.map(cartLine),
         });
         if (quote.shipping !== null && !quote.problems.length) {
           setEstimate({ key: estimateKey, shipping: quote.shipping, subtotal: quote.subtotal });
@@ -68,14 +68,14 @@ export default function CartView() {
         {items.map((item) => (
           <li key={item.id} className="flex gap-4 p-4 sm:p-5">
             <Link
-              href={`/products/${item.slug}`}
+              href={cartItemHref(item)}
               className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-surface-2"
             >
               <Image src={item.image} alt={item.name} fill sizes="96px" className="object-cover" />
             </Link>
             <div className="flex flex-1 flex-col justify-between">
               <div className="flex justify-between gap-4">
-                <Link href={`/products/${item.slug}`} className="font-medium hover:text-primary-strong">
+                <Link href={cartItemHref(item)} className="font-medium hover:text-primary-strong">
                   {item.name}
                 </Link>
                 <span className="font-semibold">{formatPrice(item.price * item.quantity)}</span>

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/db";
+import { site } from "@/config/site";
 import { firstImage, photoOnly } from "@/lib/media";
 
 export const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
@@ -46,8 +47,8 @@ function toCard(p: CardRow, now: number): ProductCardData {
     name: p.name,
     nameHi: p.nameHi,
     slug: p.slug,
-    price: p.price,
-    compareAtPrice: p.compareAtPrice,
+    price: site.features.pricing ? p.price : 0,
+    compareAtPrice: site.features.pricing ? p.compareAtPrice : null,
     stock: p.stock,
     material: p.material,
     image: p.images[0]?.url ?? PLACEHOLDER_IMAGE,
@@ -94,10 +95,15 @@ export async function getCatalog(query: CatalogQuery) {
     }),
   };
 
+  const sort =
+    !site.features.pricing && (query.sort === "price-asc" || query.sort === "price-desc")
+      ? "featured"
+      : (query.sort ?? "featured");
+
   const rows = await prisma.product.findMany({
     where,
     select: cardSelect,
-    orderBy: orderByFor[query.sort ?? "featured"],
+    orderBy: orderByFor[sort],
   });
   const now = Date.now();
   return rows.map((r) => toCard(r, now));
@@ -242,8 +248,8 @@ export async function getHighlightReviews(limit = 3) {
 
 export type SearchSuggestion = Pick<
   ProductCardData,
-  "id" | "name" | "nameHi" | "slug" | "price" | "image" | "category" | "categoryHi"
->;
+  "id" | "name" | "nameHi" | "slug" | "image" | "category" | "categoryHi"
+> & { price?: number };
 
 /** Type-ahead results for the navbar search. `q` is normalised by the caller. */
 export async function searchSuggestions(q: string, limit = 6): Promise<SearchSuggestion[]> {
@@ -281,7 +287,7 @@ export async function searchSuggestions(q: string, limit = 6): Promise<SearchSug
       name,
       nameHi,
       slug,
-      price,
+      ...(site.features.pricing ? { price } : {}),
       image,
       category,
       categoryHi,

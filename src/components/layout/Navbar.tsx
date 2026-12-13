@@ -15,6 +15,7 @@ import type { Key } from "@/i18n/dict";
 
 const navLinks: { href: string; label: Key }[] = [
   { href: "/products", label: "nav.shop" },
+  { href: "/customize", label: "nav.design" },
   { href: "/custom-order", label: "nav.custom" },
   { href: "/track", label: "nav.track" },
   { href: "/about", label: "nav.about" },
@@ -169,20 +170,22 @@ export default function Navbar({ accountSlot }: { accountSlot: React.ReactNode }
                   <Heart className="h-5 w-5" />
                 </Link>
               )}
-              <Button
-                variant="dark"
-                size="icon"
-                className="relative rounded-full"
-                onClick={openCart}
-                aria-label={`Open cart, ${itemCount} items`}
-              >
-                <ShoppingBag className="h-5 w-5" />
-                {itemCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
-                    {itemCount > 9 ? "9+" : itemCount}
-                  </span>
-                )}
-              </Button>
+              {site.features.pricing && (
+                <Button
+                  variant="dark"
+                  size="icon"
+                  className="relative rounded-full"
+                  onClick={openCart}
+                  aria-label={`Open cart, ${itemCount} items`}
+                >
+                  <ShoppingBag className="h-5 w-5" />
+                  {itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
+                      {itemCount > 9 ? "9+" : itemCount}
+                    </span>
+                  )}
+                </Button>
+              )}
               {/* Profile sits last on desktop; on phones it lives in the menu. */}
               <div className="hidden lg:ml-1 lg:block">{accountSlot}</div>
               <Button

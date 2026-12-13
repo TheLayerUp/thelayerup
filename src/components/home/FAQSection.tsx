@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { site } from "@/config/site";
 import SectionHeading from "./SectionHeading";
 
 const faqs = [
@@ -9,7 +10,9 @@ const faqs = [
   },
   {
     q: "How much is shipping?",
-    a: "Shipping depends on your delivery pincode and what’s in your parcel. Enter your pincode in the cart to see the Shiprocket rate.",
+    a: site.features.pricing
+      ? "Shipping depends on your delivery pincode and what’s in your parcel. Enter your pincode in the cart to see the Shiprocket rate."
+      : "Shipping depends on your delivery pincode and parcel weight. Share your pincode on WhatsApp or Instagram when you enquire and we’ll include the exact courier rate.",
   },
   {
     q: "What materials do you print with?",
@@ -20,8 +23,10 @@ const faqs = [
     a: "Yes — share a link to your 3D file (STL, OBJ, STEP, 3MF) or reference images, or just describe what you need on the custom print page. We'll reply with a quote within 24 hours.",
   },
   {
-    q: "How do I pay?",
-    a: "Checkout is handled securely by Razorpay — UPI, credit and debit cards, net banking and wallets are all supported.",
+    q: site.features.pricing ? "How do I pay?" : "How do I check prices and order?",
+    a: site.features.pricing
+      ? "Checkout is handled securely by Razorpay — UPI, credit and debit cards, net banking and wallets are all supported."
+      : "Message us on WhatsApp or Instagram DMs with the product you like (and any colour or size preferences). We’ll confirm pricing, shipping and payment details directly.",
   },
 ];
 

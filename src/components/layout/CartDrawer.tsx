@@ -7,7 +7,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
+import { cartItemHref, cartSubtotal, useCartStore, useHydrated } from "@/stores/cart-store";
+import { site } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartDrawer() {
@@ -30,7 +31,7 @@ export default function CartDrawer() {
     };
   }, [isOpen, closeCart]);
 
-  if (!isOpen || !hydrated) return null;
+  if (!site.features.pricing || !isOpen || !hydrated) return null;
 
   const subtotal = cartSubtotal(items);
 
@@ -67,7 +68,7 @@ export default function CartDrawer() {
               {items.map((item) => (
                 <li key={item.id} className="flex gap-4 rounded-2xl border border-border bg-surface p-3">
                   <Link
-                    href={`/products/${item.slug}`}
+                    href={cartItemHref(item)}
                     onClick={closeCart}
                     className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-2"
                   >

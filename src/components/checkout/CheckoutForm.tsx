@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useCartStore, useHydrated, type CartItem } from "@/stores/cart-store";
+import { cartLine, useCartStore, useHydrated, type CartItem } from "@/stores/cart-store";
 import { confirmRazorpayPayment, confirmTestPayment, quoteCart, startCheckout } from "@/server/actions/checkout";
 import type { PricedCart } from "@/server/services/orders";
 import type { AddressInput } from "@/lib/validators";
@@ -112,6 +112,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
           image: existing?.image ?? l.image ?? "/images/placeholder-product.svg",
           quantity: l.quantity,
           maxStock: existing?.maxStock ?? l.quantity,
+          custom: l.custom,
         };
       });
       const changed =
@@ -130,7 +131,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
         startQuote(async () => {
           try {
             const p = await quoteCart({
-              items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+              items: items.map(cartLine),
               couponCode: coupon,
               pincode,
               paymentMethod: payMethod,
@@ -207,7 +208,7 @@ export default function CheckoutForm({ guest, addresses, defaultName, mode }: Pr
     try {
       const res = await startCheckout({
         address: shipTo,
-        items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+        items: items.map(cartLine),
         couponCode: coupon,
         notes: notes || undefined,
         saveAddress: !guest && selectedAddress === "new" && saveAddress,

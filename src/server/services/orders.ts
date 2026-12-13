@@ -12,6 +12,7 @@ import { rewardReferrer } from "@/server/services/referrals";
 import { checkoutPaymentMode } from "@/server/payments/razorpay";
 import { packedWeightGrams, quoteDelivery, shiprocketEnabled, type BookedParcel } from "@/server/shipping/shiprocket";
 import type { CheckoutInput } from "@/lib/validators";
+import { customKey, customPrice, customWeightGrams, describeCustom, type CustomSpec } from "@/lib/customizer";
 
 export type PricedLine = {
   productId: string;
@@ -21,6 +22,8 @@ export type PricedLine = {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  /** Set for personalised prints; productId is then the cart key, not a product. */
+  custom?: CustomSpec;
 };
 
 export type PricedCart = {
@@ -39,11 +42,11 @@ export type PricedCart = {
  * the browser only tells us which products and how many.
  */
 export async function priceCart(
-  items: { productId: string; quantity: number }[],
+  items: { productId: string; quantity: number; custom?: CustomSpec }[],
   { couponCode, pincode, cod }: { couponCode?: string; pincode?: string; cod: boolean }
 ): Promise<{ priced: PricedCart; parcel: BookedParcel | null }> {
   const problems: string[] = [];
-  const ids = [...new Set(items.map((i) => i.productId))];
+  const ids = [...new Set(items.filter((i) => !i.custom).map((i) => i.productId))];
   const products = await prisma.product.findMany({
     where: { id: { in: ids } },
     include: { images: { where: photoOnly, orderBy: { displayOrder: "asc" }, take: 1 } },
@@ -52,6 +55,25 @@ export async function priceCart(
 
   const lines: PricedLine[] = [];
   for (const item of items) {
+    if (item.custom) {
+      // Made to order: no stock to check, and the price comes from config, never the browser.
+      if (item.productId !== customKey(item.custom)) {
+        problems.push("A personalised item in your cart was changed and was removed. Please add it again.");
+        continue;
+      }
+      const unitPrice = customPrice(item.custom);
+      lines.push({
+        productId: item.productId,
+        name: describeCustom(item.custom),
+        slug: "",
+        image: null,
+        unitPrice,
+        quantity: item.quantity,
+        lineTotal: unitPrice * item.quantity,
+        custom: item.custom,
+      });
+      continue;
+    }
     const p = byId.get(item.productId);
     if (!p || !p.isActive) {
       problems.push("An item in your cart is no longer available and was removed.");
@@ -95,7 +117,10 @@ export async function priceCart(
   let parcel: BookedParcel | null = null;
   if (pincode && lines.length) {
     const weight = packedWeightGrams(
-      lines.map((line) => ({ weightGrams: byId.get(line.productId)?.weightGrams ?? null, quantity: line.quantity }))
+      lines.map((line) => ({
+        weightGrams: line.custom ? customWeightGrams(line.custom) : (byId.get(line.productId)?.weightGrams ?? null),
+        quantity: line.quantity,
+      }))
     );
     // Local simulated payments can be tested without a Shiprocket account.
     const quote =
@@ -186,7 +211,8 @@ export async function createPendingOrder(
           shipPincode: address.pincode,
           items: {
             create: priced.lines.map((l) => ({
-              productId: l.productId,
+              productId: l.custom ? null : l.productId,
+              customization: l.custom ?? undefined,
               productName: l.name,
               productImage: l.image,
               quantity: l.quantity,

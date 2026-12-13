@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { designerUrl, type CustomSpec } from "@/lib/customizer";
 
 export interface CartItem {
   id: string; // product id
@@ -11,7 +12,16 @@ export interface CartItem {
   image: string;
   quantity: number;
   maxStock: number;
+  /** Personalised name print: id is customKey(custom), and there's no product page. */
+  custom?: CustomSpec;
 }
+
+/** Where a cart line links to: its product page, or the designer with the design loaded. */
+export const cartItemHref = (item: Pick<CartItem, "slug" | "custom">) =>
+  item.custom ? designerUrl(item.custom) : `/products/${item.slug}`;
+
+/** What the server needs to price a line. */
+export const cartLine = (i: CartItem) => ({ productId: i.id, quantity: i.quantity, custom: i.custom });
 
 const MAX_PER_ITEM = 20;
 

@@ -11,6 +11,7 @@ const footerLinks = {
   Shop: [
     { label: "All Products", href: "/products" },
     { label: "New Arrivals", href: "/products?sort=newest" },
+    { label: "Design Your Own", href: "/customize" },
     { label: "Custom Print", href: "/custom-order" },
     { label: "Bulk & Corporate", href: "/bulk-orders" },
   ],

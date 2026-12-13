@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Boxes, Heart, Leaf, ShieldCheck, Truck } from "lucide-react";
 import { reels } from "@/config/showcase";
+import { site } from "@/config/site";
 import { videoPoster } from "@/lib/media";
 import type { ProductCardData } from "@/server/queries/catalog";
 import ReelCarousel, { type ReelTile } from "./ReelCarousel";
@@ -119,17 +120,17 @@ export default function HeroSection({
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
-              href="/custom-order"
+              href="/customize"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface px-7 text-[15px] font-semibold transition-colors hover:border-foreground sm:h-13"
             >
               <Boxes className="h-4 w-4" strokeWidth={1.8} />
-              <T k="hero.custom" />
+              <T k="nav.design" />
             </Link>
           </div>
 
           <div className="animate-rise mt-6 flex flex-col items-center gap-2 [animation-delay:240ms] lg:items-start">
             <p className="text-xs text-muted-foreground lg:text-sm">
-              <T k="hero.note" />
+              <T k={site.features.pricing ? "hero.note" : "hero.noteChat"} />
             </p>
           </div>
         </div>

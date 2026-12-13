@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { Search, X } from "lucide-react";
 import { Select } from "@/components/ui/select";
+import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -77,8 +78,12 @@ export default function CatalogFilters({ categories, materials }: Props) {
           >
             <option value="featured">{t("shop.featured")}</option>
             <option value="newest">{t("shop.newest")}</option>
-            <option value="price-asc">{t("shop.priceAsc")}</option>
-            <option value="price-desc">{t("shop.priceDesc")}</option>
+            {site.features.pricing && (
+              <>
+                <option value="price-asc">{t("shop.priceAsc")}</option>
+                <option value="price-desc">{t("shop.priceDesc")}</option>
+              </>
+            )}
           </Select>
         </div>
       </div>
