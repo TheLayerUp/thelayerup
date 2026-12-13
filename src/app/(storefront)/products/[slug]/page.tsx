@@ -17,7 +17,7 @@ import { L, T } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 import { prisma } from "@/server/db";
 import { getSession } from "@/server/session";
-import { getProductBySlug, getRelatedProducts } from "@/server/queries/catalog";
+import { getProductBySlug, getRelatedProducts, RESIN_PREFIX } from "@/server/queries/catalog";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { contactLinks, site, whatsappLink } from "@/config/site";
 import { isVideoUrl } from "@/lib/media";
@@ -47,11 +47,13 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
   if (!product) notFound();
 
   const showPricing = site.features.pricing;
+  // Resin Art is a separate made-to-order collection, while still using the shared detail route.
+  const resin = product.category.slug.startsWith(RESIN_PREFIX);
   const discount =
     showPricing && product.compareAtPrice
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
       : 0;
-  const related = await getRelatedProducts(product.id, product.categoryId);
+  const related = await getRelatedProducts(product.id, product.categoryId, resin);
   const productUrl = `${site.url}/products/${product.slug}`;
   const whatsappEnquiry = whatsappLink(
     `Hi ${site.name}! I'm interested in "${product.name}" (${productUrl}). Could you share the price and availability?`
@@ -100,11 +102,14 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
       />
 
       <nav className="mb-6 flex items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/products" className="hover:text-foreground">
-          Shop
+        <Link href={resin ? "/resin-art" : "/products"} className="hover:text-foreground">
+          {resin ? <T k="nav.resin" /> : "Shop"}
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <Link href={`/products?category=${product.category.slug}`} className="hover:text-foreground">
+        <Link
+          href={resin ? "/resin-art" : `/products?category=${product.category.slug}`}
+          className="hover:text-foreground"
+        >
           <L en={product.category.name} hi={product.category.nameHi} />
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
@@ -253,32 +258,34 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
         </div>
       </div>
 
-      <section id="reviews" className="mt-16 border-t border-border pt-12">
-        <h2 className="text-2xl font-bold">
-          <T k="pdp.reviews" />
-        </h2>
-        {product.reviews.length === 0 ? (
-          <p className="mt-3 text-muted-foreground">
-            <T k="pdp.noReviews" />
-          </p>
-        ) : (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {product.reviews.map((r) => (
-              <article key={r.id} className="rounded-2xl border border-border bg-surface p-5">
-                <div className="flex items-center justify-between">
-                  <Stars rating={r.rating} />
-                  <span className="text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>
-                </div>
-                {r.comment && <p className="mt-3 text-sm leading-relaxed">{r.comment}</p>}
-                <p className="mt-3 text-xs font-medium text-muted-foreground">
-                  {r.user.name ?? "Customer"}
-                  {r.isVerifiedPurchase && <span className="ml-2 text-success">✓ Verified purchase</span>}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+      {!resin && (
+        <section id="reviews" className="mt-16 border-t border-border pt-12">
+          <h2 className="text-2xl font-bold">
+            <T k="pdp.reviews" />
+          </h2>
+          {product.reviews.length === 0 ? (
+            <p className="mt-3 text-muted-foreground">
+              <T k="pdp.noReviews" />
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {product.reviews.map((r) => (
+                <article key={r.id} className="rounded-2xl border border-border bg-surface p-5">
+                  <div className="flex items-center justify-between">
+                    <Stars rating={r.rating} />
+                    <span className="text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>
+                  </div>
+                  {r.comment && <p className="mt-3 text-sm leading-relaxed">{r.comment}</p>}
+                  <p className="mt-3 text-xs font-medium text-muted-foreground">
+                    {r.user.name ?? "Customer"}
+                    {r.isVerifiedPurchase && <span className="ml-2 text-success">✓ Verified purchase</span>}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {related.length > 0 && (
         <div className="mt-16 border-t border-border pt-12">

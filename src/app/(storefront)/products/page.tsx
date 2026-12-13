@@ -7,7 +7,7 @@ import CatalogFilters from "@/components/catalog/CatalogFilters";
 import { buttonVariants } from "@/components/ui/button";
 import { T } from "@/i18n/LanguageProvider";
 import { site } from "@/config/site";
-import { getCatalog, getCategories, getMaterials, type CatalogSort } from "@/server/queries/catalog";
+import { getCatalog, getCategories, getMaterials, RESIN_PREFIX, type CatalogSort } from "@/server/queries/catalog";
 
 export const metadata: Metadata = {
   title: "Shop all products",
@@ -37,9 +37,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <Suspense fallback={<div className="my-8 h-24 animate-pulse rounded-2xl bg-surface-2" />}>
         <CatalogFilters
           categories={categories
-            .filter((c) => c._count.products > 0)
+            .filter((c) => c._count.products > 0 && !c.slug.startsWith(RESIN_PREFIX))
             .map((c) => ({ slug: c.slug, name: c.name, nameHi: c.nameHi }))}
-          materials={materials}
+          materials={materials.filter((material) => material.toLowerCase() !== "resin")}
         />
       </Suspense>
 
@@ -53,8 +53,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 async function Results({ searchParams }: Pick<PageProps<"/products">, "searchParams">) {
   const sp = await searchParams;
   const sort = one(sp.sort) as CatalogSort | undefined;
+  // Resin Art has its own page. Keep it out of the general Shop catalogue.
+  const category = one(sp.category);
   const products = await getCatalog({
-    category: one(sp.category),
+    category: category?.startsWith(RESIN_PREFIX) ? undefined : category,
+    excludeResin: true,
     q: one(sp.q)?.slice(0, 80),
     material: one(sp.material),
     sort: sort && SORTS.includes(sort) ? sort : "featured",

@@ -79,6 +79,11 @@ export async function priceCart(
       problems.push("An item in your cart is no longer available and was removed.");
       continue;
     }
+    if (p.price <= 0) {
+      // "Price coming soon" products are shown but can't be ordered yet.
+      problems.push(`${p.name} isn't available to order yet and was removed.`);
+      continue;
+    }
     if (p.stock <= 0) {
       problems.push(`${p.name} is sold out.`);
       continue;

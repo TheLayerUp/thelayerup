@@ -17,6 +17,7 @@ const cardSelect = {
   compareAtPrice: true,
   stock: true,
   material: true,
+  dimensions: true,
   isFeatured: true,
   createdAt: true,
   category: { select: { name: true, nameHi: true, slug: true } },
@@ -35,6 +36,8 @@ export type ProductCardData = {
   compareAtPrice: number | null;
   stock: number;
   material: string | null;
+  /** Shown in place of the price on products that have no price yet. */
+  dimensions: string | null;
   image: string;
   category: string;
   categoryHi: string | null;
@@ -51,6 +54,7 @@ function toCard(p: CardRow, now: number): ProductCardData {
     compareAtPrice: site.features.pricing ? p.compareAtPrice : null,
     stock: p.stock,
     material: p.material,
+    dimensions: p.dimensions,
     image: p.images[0]?.url ?? PLACEHOLDER_IMAGE,
     category: p.category.name,
     categoryHi: p.category.nameHi,
@@ -66,6 +70,10 @@ export type CatalogQuery = {
   material?: string;
   sort?: CatalogSort;
   inStock?: boolean;
+  /** Leave out Resin Art: it has its own page, so the Shop shows 3D prints only. */
+  excludeResin?: boolean;
+  /** Only Resin Art: the search on the Resin Art page. */
+  onlyResin?: boolean;
 };
 
 const orderByFor: Record<CatalogSort, Prisma.ProductOrderByWithRelationInput[]> = {
@@ -75,6 +83,9 @@ const orderByFor: Record<CatalogSort, Prisma.ProductOrderByWithRelationInput[]> 
   "price-desc": [{ price: "desc" }],
 };
 
+/** Every Resin Art category's slug starts with this. */
+export const RESIN_PREFIX = "resin-";
+
 export async function getCatalog(query: CatalogQuery) {
   "use cache";
   cacheLife("minutes");
@@ -82,7 +93,11 @@ export async function getCatalog(query: CatalogQuery) {
 
   const where: Prisma.ProductWhereInput = {
     isActive: true,
-    ...(query.category && { category: { slug: query.category } }),
+    ...(query.category
+      ? { category: { slug: query.category } }
+      : query.excludeResin
+        ? { category: { NOT: { slug: { startsWith: RESIN_PREFIX } } } }
+        : query.onlyResin && { category: { slug: { startsWith: RESIN_PREFIX } } }),
     ...(query.material && { material: { equals: query.material, mode: "insensitive" } }),
     ...(query.inStock && { stock: { gt: 0 } }),
     ...(query.q && {
@@ -124,7 +139,8 @@ export async function getFeaturedProducts(limit = 8) {
   return rows.map((r) => toCard(r, now));
 }
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4) {
+/** Same-category products first, then others from the same side: Resin Art with resin, 3D prints with prints. */
+export async function getRelatedProducts(productId: string, categoryId: string, resin: boolean, limit = 4) {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
@@ -140,6 +156,7 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
       where: {
         isActive: true,
         id: { notIn: [productId, ...rows.map((r) => r.id)] },
+        category: resin ? { slug: { startsWith: RESIN_PREFIX } } : { NOT: { slug: { startsWith: RESIN_PREFIX } } },
       },
       select: cardSelect,
       orderBy: { isFeatured: "desc" },
