@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isVideoUrl, videoPoster } from "@/lib/media";
+import ShareImage from "./ShareImage";
 
 export default function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [active, setActive] = useState(0);
@@ -37,6 +38,7 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
           />
         )}
       </div>
+      {!isVideoUrl(current) && <ShareImage src={current} name={name} />}
       {images.length > 1 && (
         <div className="flex gap-3 overflow-x-auto">
           {images.map((src, i) => {

@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/badge";
 import { useCartStore } from "@/stores/cart-store";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, hasPrice } from "@/lib/utils";
 import type { ProductCardData } from "@/server/queries/catalog";
 import { useLocalized, useT } from "@/i18n/LanguageProvider";
 
@@ -18,6 +18,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
   const name = loc(product.name, nameHi);
   const category = loc(product.category, product.categoryHi);
   const soldOut = stock <= 0;
+  const priced = hasPrice(price);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -25,7 +26,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
     toast.success(`${name} added to cart`);
   };
 
-  const discount = compareAtPrice ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
+  const discount = priced && compareAtPrice ?Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
 
   return (
     <Link href={`/products/${slug}`} className="group block">
@@ -43,7 +44,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
           {discount > 0 && <Badge>-{discount}%</Badge>}
           {soldOut && <Badge variant="secondary">{t("card.soldOut")}</Badge>}
         </div>
-        {!soldOut && (
+        {!soldOut && priced && (
           <button
             onClick={handleAdd}
             aria-label={`Add ${name} to cart`}
@@ -63,8 +64,14 @@ export default function ProductCard({ product, priority }: { product: ProductCar
           {name}
         </h3>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-bold">{formatPrice(price)}</span>
-          {compareAtPrice && (
+          {priced ? (
+            <span className="font-bold">{formatPrice(price)}</span>
+          ) : (
+            product.dimensions && (
+              <span className="text-sm font-medium text-muted-foreground">{product.dimensions}</span>
+            )
+          )}
+          {priced && compareAtPrice && (
             <span className="text-sm text-muted-foreground line-through">{formatPrice(compareAtPrice)}</span>
           )}
         </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Inter, Space_Grotesk } from "next/font/google";
+import { Caveat, Cinzel, Cormorant_Garamond, Great_Vibes, Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -8,6 +8,17 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
 // Handwritten accent for the hero's sticky notes.
 const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-caveat" });
+// Calligraphy for the Resin Art page's headline.
+const script = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-great-vibes" });
+// Classic capitals for the line above it.
+const serif = Cinzel({ subsets: ["latin"], weight: "500", variable: "--font-cinzel" });
+// Elegant italic for the Resin Art intro cards.
+const elegant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: "500",
+  style: "italic",
+  variable: "--font-cormorant",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -56,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* suppressHydrationWarning: browser extensions add their own classes to <body> before React hydrates. */}
       <body
-        className={`${inter.variable} ${display.variable} ${hand.variable} font-sans antialiased`}
+        className={`${inter.variable} ${display.variable} ${hand.variable} ${script.variable} ${serif.variable} ${elegant.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         {children}

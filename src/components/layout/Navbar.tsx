@@ -15,6 +15,7 @@ import type { Key } from "@/i18n/dict";
 
 const navLinks: { href: string; label: Key }[] = [
   { href: "/products", label: "nav.shop" },
+  { href: "/resin-art", label: "nav.resin" },
   { href: "/custom-order", label: "nav.custom" },
   { href: "/track", label: "nav.track" },
   { href: "/about", label: "nav.about" },

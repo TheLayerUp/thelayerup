@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     "",
     "/products",
+    "/resin-art",
     "/custom-order",
     "/bulk-orders",
     ...(site.features.blog ? ["/blog"] : []),

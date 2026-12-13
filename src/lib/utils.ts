@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** A product with no price yet (price 0) is shown as "Price coming soon" and can't be ordered. */
+export function hasPrice(price: number): boolean {
+  return price > 0;
+}
+
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

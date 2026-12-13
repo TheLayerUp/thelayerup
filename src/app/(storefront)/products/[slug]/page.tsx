@@ -15,8 +15,10 @@ import { L, T } from "@/i18n/LanguageProvider";
 import type { Key } from "@/i18n/dict";
 import { prisma } from "@/server/db";
 import { getSession } from "@/server/session";
-import { getProductBySlug, getRelatedProducts } from "@/server/queries/catalog";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { getProductBySlug, getRelatedProducts, RESIN_PREFIX } from "@/server/queries/catalog";
+import { formatDate, formatPrice, hasPrice } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/icons/BrandIcons";
 import { site } from "@/config/site";
 import { isVideoUrl } from "@/lib/media";
 
@@ -44,10 +46,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const discount = product.compareAtPrice
-    ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+  const priced = hasPrice(product.price);
+  // Resin Art isn't in the Shop, so its breadcrumb leads back to the Resin Art page.
+  const resin = product.category.slug.startsWith(RESIN_PREFIX);
+  const askOnWhatsApp = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(
+    `Hi ${site.name}! I'm interested in the ${product.name}. ${site.url}/products/${product.slug}`
+  )}`;
+  const discount =
+    priced && product.compareAtPrice
+    ?Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;
-  const related = await getRelatedProducts(product.id, product.categoryId);
+  const related = await getRelatedProducts(product.id, product.categoryId, resin);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -57,13 +66,16 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
     image: product.imageUrls.filter((u) => !isVideoUrl(u)).map((u) => new URL(u, site.url).toString()),
     sku: product.id,
     brand: { "@type": "Brand", name: site.name },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: product.price,
-      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site.url}/products/${product.slug}`,
-    },
+    // No price yet: leave the offer out rather than tell search engines it costs ₹0.
+    ...(priced && {
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "INR",
+        price: product.price,
+        availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        url: `${site.url}/products/${product.slug}`,
+      },
+    }),
     ...(product.reviewCount > 0 && {
       aggregateRating: {
         "@type": "AggregateRating",
@@ -88,11 +100,20 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
       />
 
       <nav className="mb-6 flex items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/products" className="hover:text-foreground">
-          Shop
-        </Link>
+        {resin ? (
+          <Link href="/resin-art" className="hover:text-foreground">
+            <T k="nav.resin" />
+          </Link>
+        ) : (
+          <Link href="/products" className="hover:text-foreground">
+            Shop
+          </Link>
+        )}
         <ChevronRight className="h-3.5 w-3.5" />
-        <Link href={`/products?category=${product.category.slug}`} className="hover:text-foreground">
+        <Link
+          href={resin ? "/resin-art" : `/products?category=${product.category.slug}`}
+          className="hover:text-foreground"
+        >
           <L en={product.category.name} hi={product.category.nameHi} />
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
@@ -123,15 +144,25 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             </a>
           )}
 
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-3xl font-bold">{formatPrice(product.price)}</span>
-            {product.compareAtPrice && (
-              <span className="text-lg text-muted-foreground line-through">{formatPrice(product.compareAtPrice)}</span>
-            )}
-            <span className="text-xs text-muted-foreground">
-              <T k="pdp.taxes" />
-            </span>
-          </div>
+          {priced ? (
+            <div className="mt-5 flex items-baseline gap-3">
+              <span className="text-3xl font-bold">{formatPrice(product.price)}</span>
+              {product.compareAtPrice && (
+                <span className="text-lg text-muted-foreground line-through">{formatPrice(product.compareAtPrice)}</span>
+              )}
+              <span className="text-xs text-muted-foreground">
+                <T k="pdp.taxes" />
+              </span>
+            </div>
+          ) : product.dimensions ? (
+            // No price on the page: customers ask on WhatsApp. Show the size instead.
+            <p className="mt-5 text-xl font-semibold">
+              <span className="text-muted-foreground">
+                <T k="pdp.size" />:
+              </span>{" "}
+              {product.dimensions}
+            </p>
+          ) : null}
 
           <p className="mt-6 leading-relaxed whitespace-pre-line text-muted-foreground">
             <L en={product.description} hi={product.descriptionHi} />
@@ -150,6 +181,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1">
+              {!priced ? (
+                <a
+                  href={askOnWhatsApp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ size: "lg", className: "w-full gap-2" })}
+                >
+                  <WhatsAppIcon className="h-5 w-5" />
+                  <T k="price.ask" />
+                </a>
+              ) : (
               <AddToCart
                 product={{
                   id: product.id,
@@ -161,7 +203,8 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                   maxStock: product.stock,
                 }}
               />
-              {product.stock > 0 && product.stock <= product.lowStockAt && (
+              )}
+              {priced && product.stock > 0 && product.stock <= product.lowStockAt && (
                 <p className="mt-3 text-sm font-medium text-warning">
                   Only {product.stock} left — each batch is printed in small runs.
                 </p>
@@ -174,7 +217,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             )}
           </div>
 
-          {product.stock > 0 && <PincodeCheck />}
+          {priced && product.stock > 0 && <PincodeCheck />}
 
           {specs.length > 0 && (
             <dl className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-surface p-5">
@@ -204,6 +247,8 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
         </div>
       </div>
 
+      {/* Resin Art pieces are made to order on WhatsApp, so they have no reviews section. */}
+      {!resin && (
       <section id="reviews" className="mt-16 border-t border-border pt-12">
         <h2 className="text-2xl font-bold">
           <T k="pdp.reviews" />
@@ -230,6 +275,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
           </div>
         )}
       </section>
+      )}
 
       {related.length > 0 && (
         <div className="mt-16 border-t border-border pt-12">

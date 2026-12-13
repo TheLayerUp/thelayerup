@@ -26,6 +26,54 @@ export const categories = [
   { name: "Keychains", nameHi: "कीचेन", slug: "keychains", emoji: "🔑", description: "Custom & themed" },
   { name: "Wall Art", nameHi: "वॉल आर्ट", slug: "wall-art", emoji: "🎨", description: "Geometric panels" },
   { name: "Gifts", nameHi: "गिफ़्ट", slug: "gifts", emoji: "🎁", description: "Personalised presents" },
+  {
+    name: "Resin Art",
+    nameHi: "रेज़िन आर्ट",
+    slug: "resin-art",
+    emoji: "🌊",
+    description: "Hand-poured resin pieces",
+  },
+  // Sections of the Resin Art page (src/app/(storefront)/resin-art/page.tsx), grouped there into tabs.
+  // ── Keychains tab
+  { name: "Resin Keychains", nameHi: "रेज़िन कीचेन", slug: "resin-keychains", emoji: "🔤", description: "Alphabet keychains" },
+  { name: "Resin Keychains with Names", nameHi: "नाम वाले रेज़िन कीचेन", slug: "resin-name-keychains", emoji: "✍️", description: "Letters with your name" },
+  { name: "Circle Keychains with Names", nameHi: "नाम वाले गोल कीचेन", slug: "resin-circle-name-keychains", emoji: "⭕", description: "Round discs with your name" },
+  { name: "Circle Keychains with Names & Charms", nameHi: "नाम और चार्म वाले गोल कीचेन", slug: "resin-circle-name-charm-keychains", emoji: "⭕", description: "Round discs with your name and a charm" },
+  { name: "Resin Keychains with Charms", nameHi: "चार्म वाले रेज़िन कीचेन", slug: "resin-charm-keychains", emoji: "✨", description: "Letters with a hanging charm" },
+  { name: "Resin Keychains with Names & Charms", nameHi: "नाम और चार्म वाले रेज़िन कीचेन", slug: "resin-name-charm-keychains", emoji: "💫", description: "Your name plus a charm" },
+  { name: "Double Decker Keychains", nameHi: "डबल डेकर कीचेन", slug: "resin-double-decker", emoji: "🔗", description: "A letter plus a second piece" },
+  { name: "Couple Keychains", nameHi: "कपल कीचेन", slug: "resin-couple-keychains", emoji: "💞", description: "Matching pairs for two" },
+  { name: "Photo Keychains", nameHi: "फ़ोटो कीचेन", slug: "resin-photo-keychains", emoji: "📷", description: "Your photo sealed in resin" },
+  { name: "Spotify Keychains", nameHi: "स्पॉटिफ़ाई कीचेन", slug: "resin-spotify-keychains", emoji: "🎵", description: "Your photo and song, 5.5 cm or 8.5 cm" },
+  { name: "Baby Foot Keychains", nameHi: "बेबी फ़ुट कीचेन", slug: "resin-baby-foot-keychains", emoji: "👣", description: "Baby foot (Kolantha kaal) keychains with birth details, 6.5 cm" },
+  { name: "Embossed Sticker Keychains", nameHi: "एम्बॉस्ड स्टिकर कीचेन", slug: "resin-embossed-keychains", emoji: "✨", description: "Gold embossed letter stickers in resin" },
+  { name: "Round & Shape Keychains", nameHi: "गोल और शेप कीचेन", slug: "resin-shape-keychains", emoji: "⚪", description: "Keychains without a letter" },
+  // ── Rose Preservation tab
+  { name: "Rose Preservation Keychains", nameHi: "गुलाब संरक्षण कीचेन", slug: "resin-rose-keychains", emoji: "🌹", description: "Real rose petals sealed in resin" },
+  { name: "Rose Preservation Keychains with Charms", nameHi: "चार्म वाले गुलाब कीचेन", slug: "resin-rose-charm-keychains", emoji: "🌹", description: "Rose keychains with a charm" },
+  { name: "Rose Preservation Keychains with Names", nameHi: "नाम वाले गुलाब कीचेन", slug: "resin-rose-name-keychains", emoji: "🌹", description: "Rose keychains with your name" },
+  { name: "Rose Preservation Keychains with Names & Charms", nameHi: "नाम और चार्म वाले गुलाब कीचेन", slug: "resin-rose-name-charm-keychains", emoji: "🌹", description: "Your name, roses and a charm" },
+  { name: "Rose Circle Keychains", nameHi: "गुलाब सर्कल कीचेन", slug: "resin-rose-circle-keychains", emoji: "🌹", description: "Round rose keychains with names & dates" },
+  { name: "Rose Circle Keychains with Charms", nameHi: "चार्म वाले गुलाब सर्कल कीचेन", slug: "resin-rose-circle-charm-keychains", emoji: "🌹", description: "Round rose keychains with a charm" },
+  // ── Frames tab (by shape)
+  { name: "Heart Frames", nameHi: "हार्ट फ़्रेम", slug: "resin-heart-frames", emoji: "❤️", description: "Heart-shaped resin frames" },
+  { name: "Agate Frames", nameHi: "एगेट फ़्रेम", slug: "resin-agate-frames", emoji: "🪨", description: "Agate-slice resin frames" },
+  { name: "Small Agate Frames", nameHi: "छोटे एगेट फ़्रेम", slug: "resin-small-agate-frames", emoji: "🪨", description: "Small agate-slice frames, 10.5 cm" },
+  { name: "Circle Frames", nameHi: "सर्कल फ़्रेम", slug: "resin-circle-frames", emoji: "⭕", description: "Round resin frames" },
+  { name: "Big Circle Frames", nameHi: "बड़े सर्कल फ़्रेम", slug: "resin-big-circle-frames", emoji: "⭕", description: "Large round resin frames" },
+  { name: "Hexagon Frames", nameHi: "षट्कोण फ़्रेम", slug: "resin-hexagon-frames", emoji: "⬡", description: "Hexagon frames, 10.5 cm" },
+  { name: "Square & Rectangle Frames", nameHi: "स्क्वेयर और रेक्टेंगल फ़्रेम", slug: "resin-square-frames", emoji: "🖼️", description: "Square and rectangle resin frames" },
+  // ── Bookmarks tab
+  { name: "Resin Bookmarks", nameHi: "रेज़िन बुकमार्क", slug: "resin-bookmarks", emoji: "🔖", description: "Large, medium, small & feather" },
+  // ── Clocks tab
+  { name: "Resin Wall Clocks", nameHi: "रेज़िन दीवार घड़ी", slug: "resin-clocks", emoji: "🕰️", description: "Photo & name wall clocks" },
+  // ── Decor & Gifts tab
+  { name: "Name Stands with LED", nameHi: "एलईडी वाले नाम स्टैंड", slug: "resin-stands-led", emoji: "💡", description: "Letter & name stands that light up" },
+  { name: "Name Stands", nameHi: "नाम स्टैंड", slug: "resin-stands", emoji: "🔤", description: "Letter & name stands without lights" },
+  { name: "Resin Decor & Gifts", nameHi: "रेज़िन डेकोर और गिफ्ट", slug: "resin-decor", emoji: "🎁", description: "Wall art, name hoops, letter stands & phone grips" },
+  { name: "Resin Coasters", nameHi: "रेज़िन कोस्टर", slug: "resin-coasters", emoji: "🌸", description: "Flower and agate coasters" },
+  // ── Bulk Orders tab
+  { name: "Bulk Orders", nameHi: "थोक ऑर्डर", slug: "resin-bulk", emoji: "📦", description: "Return gifts & event keychains in bulk" },
 ] as const;
 
 export type Silhouette = "lamp" | "vase" | "planter" | "stand" | "tag" | "hex" | "frame" | "figure";
