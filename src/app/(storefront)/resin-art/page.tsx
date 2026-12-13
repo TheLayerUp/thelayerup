@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowLeft, Camera, Flower2, Heart, Palette, PenLine, Ruler, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, Palette, PenLine, Ruler, Sparkles } from "lucide-react";
 import Link from "next/link";
 import ProductGrid, { ProductGridSkeleton } from "@/components/catalog/ProductGrid";
 import ResinSearch from "@/components/catalog/ResinSearch";
@@ -167,8 +167,7 @@ const CUSTOM_NOTE: Record<Custom, { k: Key; icon: typeof Palette }> = {
 
 export const metadata: Metadata = {
   title: "Resin Art",
-  description:
-    "Not just a gift, a little piece of your story made to last forever. Handcrafted resin art, personalised gifts and memory preservation from Chennai, shipped across India.",
+  description: "Personalised resin art, memory preservation and handmade gifts from Chennai, shipped across India.",
 };
 
 const COLLECTIONS_URL = "/resin-art#collection";
@@ -176,8 +175,8 @@ const tabUrl = (tab: Tab) => `/resin-art?tab=${tab.id}#collection`;
 
 export default function ResinArtPage({ searchParams }: PageProps<"/resin-art">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <Hero />
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <Intro />
 
       <section id="collection" className="scroll-mt-24 pt-16">
         <div className="mx-auto max-w-2xl text-center">
@@ -207,67 +206,87 @@ export default function ResinArtPage({ searchParams }: PageProps<"/resin-art">) 
   );
 }
 
-/** The 3 intro paragraphs, each on a card with an icon. */
-const INTRO_CARDS: { k: Key; icon: typeof Heart }[] = [
-  { k: "resin.heroText", icon: Heart },
-  { k: "resin.heroText2", icon: Flower2 },
-  { k: "resin.heroText3", icon: Sparkles },
-];
-
-/**
- * The hook first, then who we are, then where to go next. Words are the owner's own.
- * Dark and luxurious with glowing gold script: the owner's pick ("design 3, card font 3a").
- */
-function Hero() {
+/** A compact, practical introduction that explains the custom-order timeline. */
+function Intro() {
   const whatsapp = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(
     `Hi ${site.name}! I'd like a custom resin piece.`
   )}`;
 
   return (
-    <section className="rounded-3xl bg-[#1c120c] px-6 py-14 text-center text-[#f5ece5] sm:px-14 sm:py-20 dark:border dark:border-[#f4b183]/20">
-      <p className="text-xs font-semibold tracking-[0.3em] text-[#f4b183] uppercase">
-        <T k="resin.heroEyebrow" />
-      </p>
-      <h1 className="mx-auto mt-6 max-w-4xl font-serif! text-4xl leading-tight font-medium tracking-wide! sm:text-6xl">
-        {/* "!": the site-wide h1 font in globals.css would otherwise win over these. */}
-        <T k="resin.heroTitle" />
-        <span className="mt-4 block font-script text-5xl leading-snug font-normal tracking-normal text-[#f4b183] drop-shadow-[0_0_18px_rgba(244,177,131,0.45)] sm:text-7xl">
-          <T k="resin.heroTitle2" />
-        </span>
-      </h1>
-      <p className="mx-auto mt-8 max-w-2xl font-serif text-lg tracking-wide">
-        <T k="resin.heroWelcome" />
-      </p>
-      <div className="mx-auto mt-10 grid max-w-6xl gap-5 text-left md:grid-cols-3">
-        {INTRO_CARDS.map((c) => (
-          <div key={c.k} className="rounded-2xl border border-[#f4b183]/25 bg-white/5 p-6 sm:p-7">
-            <c.icon className="h-7 w-7 text-[#f4b183]" />
-            <p className="mt-4 font-elegant text-xl leading-relaxed italic opacity-90 sm:text-[1.35rem]">
-              <T k={c.k} />
-            </p>
+    <section className="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface to-surface p-6 sm:p-10 lg:p-12">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.22em] text-primary-strong uppercase">
+            <T k="resin.heroEyebrow" />
+          </p>
+          <h1 className="mt-4 max-w-3xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
+            <T k="resin.heroTitle" />
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+            <T k="resin.heroWelcome" />
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#collection" className={buttonVariants({ size: "lg" })}>
+              <T k="resin.explore" />
+            </a>
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ size: "lg", variant: "outline", className: "gap-2" })}
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              <T k="resin.customiseWhatsApp" />
+            </a>
           </div>
-        ))}
-      </div>
-      <p className="mx-auto my-10 inline-block rounded-full border border-[#f4b183]/50 px-6 py-3 font-serif text-lg font-semibold tracking-wide text-[#f4b183]">
-        <T k="resin.heroMagic" />
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <a href="#collection" className={buttonVariants({ size: "lg" })}>
-          <T k="resin.explore" />
-        </a>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonVariants({
-            size: "lg",
-            variant: "outline",
-            className: "gap-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white",
-          })}
-        >
-          <WhatsAppIcon className="h-5 w-5" />
-          <T k="resin.customiseWhatsApp" />
-        </a>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-background/75 p-5 shadow-sm sm:p-6">
+          <p className="text-sm font-semibold tracking-wide text-primary-strong uppercase">
+            <T k="resin.processTitle" />
+          </p>
+          <ol className="mt-5 space-y-5">
+            <li className="flex gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary-strong">
+                1
+              </span>
+              <div>
+                <p className="font-semibold">
+                  <T k="resin.processChoose" />
+                </p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  <T k="resin.processChooseText" />
+                </p>
+              </div>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary-strong">
+                2
+              </span>
+              <div>
+                <p className="font-semibold">
+                  <T k="resin.processMake" />
+                </p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  <T k="resin.processMakeText" />
+                </p>
+              </div>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary-strong">
+                3
+              </span>
+              <div>
+                <p className="font-semibold">
+                  <T k="resin.processShip" />
+                </p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  <T k="resin.processShipText" />
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -306,22 +325,27 @@ function About() {
         </div>
       </div>
 
-      <div className="rounded-3xl bg-foreground px-6 py-12 text-center text-background sm:px-12">
-        <p className="mx-auto max-w-2xl leading-relaxed opacity-90">
+      <div className="rounded-3xl border border-primary/20 bg-primary/10 px-6 py-10 text-center sm:px-12">
+        <p className="mx-auto max-w-2xl leading-relaxed text-foreground/85">
           <T k="resin.closing" />
         </p>
-        <p className="mt-6 leading-8 whitespace-pre-line">
+        <p className="mt-6 leading-8 whitespace-pre-line text-foreground/85">
           <T k="resin.facts" />
           {"\n"}📲 Instagram:{" "}
-          <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+          <a
+            href={site.social.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary-strong underline"
+          >
             {site.social.instagramHandle}
           </a>
         </p>
-        <p className="mx-auto mt-6 max-w-2xl opacity-90">
+        <p className="mx-auto mt-6 max-w-2xl text-foreground/75">
           <T k="resin.support" />
         </p>
-        <p className="mt-8 text-2xl font-bold tracking-wide">{site.name.toUpperCase()}</p>
-        <p className="mt-2 italic opacity-90">
+        <p className="mt-8 text-2xl font-bold tracking-wide text-foreground">{site.name.toUpperCase()}</p>
+        <p className="mt-2 text-foreground/75 italic">
           <T k="resin.tagline" />
         </p>
       </div>
@@ -349,8 +373,8 @@ async function Collection({ searchParams }: Pick<PageProps<"/resin-art">, "searc
   return (
     <>
       <ResinSearch key={q} initial={q} />
-      <Suspense fallback={<div className="mb-8 h-9" />}>
-        <CategoryChips activeTab={tab?.id} activeCat={cat} />
+      <Suspense fallback={<div className="mb-8 h-10" />}>
+        <CollectionNav activeTab={tab?.id} />
       </Suspense>
       {q ? (
         <Suspense key={`q/${q}`} fallback={<ProductGridSkeleton />}>
@@ -369,31 +393,45 @@ async function Collection({ searchParams }: Pick<PageProps<"/resin-art">, "searc
   );
 }
 
-/** Every category as a chip under the search, like the Shop's filters: one tap to any of them. */
-async function CategoryChips({ activeTab, activeCat }: { activeTab?: string; activeCat?: string }) {
+/** Only the seven top-level collections live in this navigation. Subcategories appear as cards after selection. */
+async function CollectionNav({ activeTab }: { activeTab?: string }) {
   const tabs = await Promise.all(TABS.map(async (t) => ({ tab: t, filled: await loadTab(t) })));
+  const shown = tabs.filter((t) => t.filled.length > 0);
   return (
-    <nav className="mb-8 flex flex-wrap justify-center gap-2" aria-label="Resin art categories">
-      {tabs.flatMap(({ tab, filled }) =>
-        filled.map((s) => {
-          const active = tab.id === activeTab && (s.id === activeCat || filled.length === 1);
-          return (
-            <Link
-              key={`${tab.id}/${s.id}`}
-              href={`/resin-art?tab=${tab.id}&cat=${s.id}#collection`}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                active
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-surface text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <T k={s.title} />
-            </Link>
-          );
-        })
-      )}
+    <nav
+      className="mx-auto mb-10 flex max-w-5xl gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center"
+      aria-label="Resin art collections"
+    >
+      <Link
+        href={COLLECTIONS_URL}
+        aria-current={!activeTab ? "page" : undefined}
+        className={cn(
+          "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
+          !activeTab
+            ? "border-foreground bg-foreground text-background"
+            : "border-border bg-surface text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+        )}
+      >
+        <T k="resin.allCollections" />
+      </Link>
+      {shown.map(({ tab }) => {
+        const active = tab.id === activeTab;
+        return (
+          <Link
+            key={tab.id}
+            href={tabUrl(tab)}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
+              active
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-surface text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            )}
+          >
+            <T k={tab.title} />
+          </Link>
+        );
+      })}
     </nav>
   );
 }

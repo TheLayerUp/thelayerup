@@ -55,10 +55,11 @@ const en = {
   "resin.bookmarks": "Bookmarks",
   "resin.clocks": "Wall Clocks",
   "resin.letterNote": "Pick any letter A–Z, and tell us your letter (and charm choice) on WhatsApp when you order.",
-  "resin.heroEyebrow": "Handmade with love in Chennai",
-  "resin.heroTitle": "Not just a gift. Not just a piece of art.",
+  "resin.heroEyebrow": "Handmade resin art from Chennai",
+  "resin.heroTitle": "Personalised pieces for your favourite moments.",
   "resin.heroTitle2": "A little piece of your story, made to last forever ✨",
-  "resin.heroWelcome": "Welcome to The Layer Up, where ordinary materials meet extraordinary memories.",
+  "resin.heroWelcome":
+    "Choose a design, tell us what to personalise and we will make it for you. Every order is finished by hand and shipped across India.",
   "resin.heroText":
     "We are a Chennai-based small business specialising in handcrafted resin art, personalised gifts and memory preservation. Whether it's a gift for someone special, a keepsake for yourself or return gifts for your celebrations, we bring your ideas to life.",
   "resin.heroText2":
@@ -67,7 +68,14 @@ const en = {
     "Every colour, every detail and every layer is thoughtfully crafted with love, because we believe the most beautiful gifts are the ones that carry a meaning.",
   "resin.heroMagic": "You bring the memories. We add the magic. 💜",
   "resin.collectionText":
-    "Each piece is handcrafted with love. Choose your colours and customise it to match your style.",
+    "Browse by collection, then open a design to see its details and ask us for a personalised quote.",
+  "resin.processTitle": "How your order works",
+  "resin.processChoose": "Choose a design",
+  "resin.processChooseText": "Pick a collection and send your name, colour or photo details on WhatsApp.",
+  "resin.processMake": "We make it in 3–5 days",
+  "resin.processMakeText": "Your piece is prepared to order, then checked and packed carefully.",
+  "resin.processShip": "Shiprocket calculates delivery",
+  "resin.processShipText": "After making, shipping time is added based on your delivery pincode.",
   "resin.allCollections": "All collections",
   "resin.categories": "categories",
   "resin.createTitle": "What we create",
@@ -78,7 +86,7 @@ const en = {
     "Choose your favourite colours, names, photographs, flowers, glitter and designs. You can also share your own reference designs, and we'll work with you to bring your vision to life.",
   "resin.orderTitle": "Order information",
   "resin.orderList":
-    "• Regular orders: please place your order 7–10 days in advance.\n• Bulk orders: please place your order at least 15 days in advance.\n• Special discounts available for bulk orders.\n• Orders are confirmed upon advance payment.\n• Cash on delivery is currently unavailable.\n• Shipping charges depend on your location.",
+    "• Choose a design and share your personalisation on WhatsApp.\n• We make regular orders in 3–5 days.\n• After making, Shiprocket calculates the delivery time from your pincode.\n• Bulk orders need extra planning — message us for a timeline.\n• Pricing and payment are confirmed on WhatsApp or Instagram.",
   "resin.closing":
     "Every product is individually handcrafted with patience, passion and attention to detail. No two handmade creations are exactly alike, and that's what makes them special!",
   "resin.facts":
@@ -88,8 +96,8 @@ const en = {
   "resin.tagline": "Crafting happiness. Preserving memories. One layer at a time. 💜",
   "resin.explore": "Explore the collection",
   "resin.customiseWhatsApp": "Customise on WhatsApp",
-  "resin.collectionTitle": "Our masterpieces",
-  "resin.pickCategory": "Pick a category to see all its designs",
+  "resin.collectionTitle": "Browse the collection",
+  "resin.pickCategory": "Choose a collection below, then pick a design category",
   "resin.search": "Search resin art: name, letter, colour…",
   "resin.searchButton": "Search",
   "resin.resultsFor": "Results for",
@@ -184,6 +192,9 @@ const en = {
   "pdp.pincode": "6-digit pincode",
   "pdp.check": "Check",
   "pdp.checking": "Checking…",
+  "pdp.productionTimePrefix": "Made to order in",
+  "pdp.productionTimeSuffix": "days.",
+  "pdp.shiprocketAdds": "Shiprocket adds the live delivery time for your pincode.",
   "pdp.save": "Save",
   "pdp.saved": "Saved",
   "cart.title": "Your cart",
@@ -295,10 +306,11 @@ const hi: Record<Key, string> = {
   "resin.bookmarks": "बुकमार्क",
   "resin.clocks": "दीवार घड़ियाँ",
   "resin.letterNote": "A–Z में से कोई भी अक्षर चुनें, और ऑर्डर करते समय WhatsApp पर अपना अक्षर (और चार्म) बताएँ।",
-  "resin.heroEyebrow": "चेन्नई में प्यार से हाथ से बना",
-  "resin.heroTitle": "सिर्फ़ एक तोहफ़ा नहीं। सिर्फ़ एक कलाकृति नहीं।",
+  "resin.heroEyebrow": "चेन्नई से हाथ से बनी रेज़िन आर्ट",
+  "resin.heroTitle": "आपके ख़ास पलों के लिए पर्सनलाइज़्ड पीस।",
   "resin.heroTitle2": "आपकी कहानी का एक छोटा-सा हिस्सा, हमेशा के लिए ✨",
-  "resin.heroWelcome": "The Layer Up में आपका स्वागत है, जहाँ साधारण चीज़ें असाधारण यादों से मिलती हैं।",
+  "resin.heroWelcome":
+    "डिज़ाइन चुनें, अपनी पसंद की जानकारी भेजें और हम आपके लिए इसे बनाएँगे। हर ऑर्डर हाथ से फ़िनिश करके पूरे भारत में भेजा जाता है।",
   "resin.heroText":
     "हम चेन्नई का एक छोटा व्यवसाय हैं, जो हाथ से बनी रेज़िन आर्ट, पर्सनलाइज़्ड तोहफ़ों और यादों को सहेजने में माहिर है। किसी ख़ास के लिए तोहफ़ा हो, अपने लिए कोई यादगार चीज़ हो या आपके उत्सवों के लिए रिटर्न गिफ़्ट, हम आपके विचारों को साकार करते हैं।",
   "resin.heroText2":
@@ -307,7 +319,14 @@ const hi: Record<Key, string> = {
     "हर रंग, हर बारीकी और हर लेयर प्यार और सोच-समझकर बनाई जाती है, क्योंकि हमारा मानना है कि सबसे सुंदर तोहफ़े वही होते हैं जिनमें कोई मायने छिपे हों।",
   "resin.heroMagic": "यादें आप लाइए। जादू हम जोड़ेंगे। 💜",
   "resin.collectionText":
-    "हर पीस प्यार से हाथ से बनाया जाता है। अपने रंग चुनें और उसे अपनी पसंद के अनुसार कस्टमाइज़ करें।",
+    "कलेक्शन के अनुसार ब्राउज़ करें, फिर डिज़ाइन खोलकर जानकारी देखें और पर्सनलाइज़्ड कोट के लिए हमसे पूछें।",
+  "resin.processTitle": "आपका ऑर्डर कैसे काम करता है",
+  "resin.processChoose": "डिज़ाइन चुनें",
+  "resin.processChooseText": "कलेक्शन चुनें और अपना नाम, रंग या फ़ोटो WhatsApp पर भेजें।",
+  "resin.processMake": "3–5 दिनों में तैयार",
+  "resin.processMakeText": "आपका पीस ऑर्डर पर बनाया, जाँचा और सावधानी से पैक किया जाता है।",
+  "resin.processShip": "Shiprocket डिलीवरी बताएगा",
+  "resin.processShipText": "बनने के बाद, आपके पिनकोड के आधार पर शिपिंग समय जुड़ता है।",
   "resin.allCollections": "सभी कलेक्शन",
   "resin.categories": "कैटेगरी",
   "resin.createTitle": "हम क्या बनाते हैं",
@@ -318,7 +337,7 @@ const hi: Record<Key, string> = {
     "अपने पसंदीदा रंग, नाम, तस्वीरें, फूल, ग्लिटर और डिज़ाइन चुनें। आप अपने रेफ़रेंस डिज़ाइन भी भेज सकते हैं, और हम आपके साथ मिलकर आपकी सोच को साकार करेंगे।",
   "resin.orderTitle": "ऑर्डर की जानकारी",
   "resin.orderList":
-    "• सामान्य ऑर्डर: कृपया 7–10 दिन पहले ऑर्डर दें।\n• बल्क ऑर्डर: कृपया कम से कम 15 दिन पहले ऑर्डर दें।\n• बल्क ऑर्डर पर ख़ास छूट उपलब्ध है।\n• एडवांस भुगतान के बाद ऑर्डर कन्फ़र्म होता है।\n• कैश ऑन डिलीवरी अभी उपलब्ध नहीं है।\n• शिपिंग शुल्क आपके स्थान पर निर्भर करता है।",
+    "• डिज़ाइन चुनें और अपनी पर्सनलाइज़ेशन WhatsApp पर भेजें।\n• नियमित ऑर्डर 3–5 दिनों में बनाए जाते हैं।\n• बनने के बाद Shiprocket आपके पिनकोड के अनुसार डिलीवरी समय बताता है।\n• बल्क ऑर्डर के लिए अतिरिक्त योजना चाहिए — समय जानने के लिए मैसेज करें।\n• क़ीमत और पेमेंट WhatsApp या Instagram पर कन्फ़र्म होते हैं।",
   "resin.closing":
     "हर प्रोडक्ट धैर्य, लगन और बारीकी से हाथ से बनाया जाता है। कोई भी दो हाथ से बनी चीज़ें बिल्कुल एक जैसी नहीं होतीं, और यही उन्हें ख़ास बनाता है!",
   "resin.facts":
@@ -327,8 +346,8 @@ const hi: Record<Key, string> = {
   "resin.tagline": "खुशियाँ गढ़ते हैं। यादें सहेजते हैं। एक-एक लेयर करके। 💜",
   "resin.explore": "कलेक्शन देखें",
   "resin.customiseWhatsApp": "WhatsApp पर कस्टमाइज़ करें",
-  "resin.collectionTitle": "हमारी ख़ास कृतियाँ",
-  "resin.pickCategory": "सभी डिज़ाइन देखने के लिए कोई कैटेगरी चुनें",
+  "resin.collectionTitle": "कलेक्शन ब्राउज़ करें",
+  "resin.pickCategory": "पहले कलेक्शन चुनें, फिर डिज़ाइन कैटेगरी चुनें",
   "resin.search": "रेज़िन आर्ट खोजें: नाम, अक्षर, रंग…",
   "resin.searchButton": "खोजें",
   "resin.resultsFor": "इसके नतीजे",
@@ -423,6 +442,9 @@ const hi: Record<Key, string> = {
   "pdp.pincode": "6 अंकों का पिनकोड",
   "pdp.check": "जाँचें",
   "pdp.checking": "जाँच हो रही है…",
+  "pdp.productionTimePrefix": "ऑर्डर पर तैयार होने में",
+  "pdp.productionTimeSuffix": "दिन लगते हैं।",
+  "pdp.shiprocketAdds": "Shiprocket आपके पिनकोड के लिए लाइव डिलीवरी समय जोड़ता है।",
   "pdp.save": "सेव करें",
   "pdp.saved": "सेव किया",
   "cart.title": "आपका कार्ट",
@@ -533,10 +555,11 @@ const ta: Record<Key, string> = {
   "resin.clocks": "சுவர் கடிகாரங்கள்",
   "resin.letterNote":
     "A–Z இல் எந்த எழுத்தையும் தேர்ந்தெடுக்கலாம்; ஆர்டர் செய்யும்போது WhatsApp-இல் உங்கள் எழுத்தை (மற்றும் சார்மை) சொல்லுங்கள்.",
-  "resin.heroEyebrow": "சென்னையில் அன்புடன் கையால் செய்யப்பட்டது",
-  "resin.heroTitle": "வெறும் பரிசு அல்ல. வெறும் கலைப்பொருள் அல்ல.",
+  "resin.heroEyebrow": "சென்னையில் கையால் செய்யப்படும் ரெசின் கலை",
+  "resin.heroTitle": "உங்கள் சிறப்புத் தருணங்களுக்கான தனிப்பயன் படைப்புகள்.",
   "resin.heroTitle2": "உங்கள் கதையின் ஒரு சிறு பகுதி, என்றென்றும் நிலைக்கும்படி ✨",
-  "resin.heroWelcome": "The Layer Up-க்கு வரவேற்கிறோம், சாதாரணப் பொருட்கள் அசாதாரண நினைவுகளைச் சந்திக்கும் இடம்.",
+  "resin.heroWelcome":
+    "ஒரு டிசைனைத் தேர்ந்தெடுத்து, தனிப்பயன் விவரங்களை அனுப்புங்கள். ஒவ்வொரு ஆர்டரும் கையால் முடிக்கப்பட்டு இந்தியா முழுவதும் அனுப்பப்படுகிறது.",
   "resin.heroText":
     "நாங்கள் சென்னையைச் சேர்ந்த ஒரு சிறு தொழில். கையால் செய்யப்படும் ரெசின் ஆர்ட், தனிப்பயன் பரிசுகள், நினைவுகளைப் பாதுகாத்தல் ஆகியவை எங்கள் சிறப்பு. அன்பானவருக்கான பரிசோ, உங்களுக்கான நினைவுப் பொருளோ, உங்கள் விழாக்களுக்கான ரிட்டர்ன் கிஃப்டோ, உங்கள் எண்ணங்களுக்கு நாங்கள் உயிர் கொடுக்கிறோம்.",
   "resin.heroText2":
@@ -545,7 +568,15 @@ const ta: Record<Key, string> = {
     "ஒவ்வொரு நிறமும், ஒவ்வொரு நுணுக்கமும், ஒவ்வொரு லேயரும் அன்புடன் கவனமாக உருவாக்கப்படுகிறது, ஏனெனில் அர்த்தம் சுமந்து வரும் பரிசுகளே மிக அழகானவை என்று நாங்கள் நம்புகிறோம்.",
   "resin.heroMagic": "நினைவுகளை நீங்கள் கொண்டு வாருங்கள். மாயத்தை நாங்கள் சேர்க்கிறோம். 💜",
   "resin.collectionText":
-    "ஒவ்வொரு படைப்பும் அன்புடன் கையால் செய்யப்படுகிறது. உங்கள் நிறங்களைத் தேர்ந்தெடுத்து, உங்கள் விருப்பப்படி தனிப்பயனாக்குங்கள்.",
+    "கலெக்ஷன் வாரியாகப் பாருங்கள், பிறகு டிசைனைத் திறந்து விவரங்களைப் பார்த்து தனிப்பயன் விலையைக் கேளுங்கள்.",
+  "resin.processTitle": "உங்கள் ஆர்டர் எப்படி வேலை செய்கிறது",
+  "resin.processChoose": "டிசைனைத் தேர்ந்தெடுக்கவும்",
+  "resin.processChooseText":
+    "ஒரு கலெக்ஷனைத் தேர்ந்தெடுத்து, உங்கள் பெயர், நிறம் அல்லது புகைப்படத்தை WhatsApp-இல் அனுப்புங்கள்.",
+  "resin.processMake": "3–5 நாட்களில் உருவாக்கப்படும்",
+  "resin.processMakeText": "உங்கள் படைப்பு ஆர்டருக்கு ஏற்ப உருவாக்கப்பட்டு, சரிபார்த்து, கவனமாக பேக் செய்யப்படும்.",
+  "resin.processShip": "Shiprocket டெலிவரியை கணக்கிடும்",
+  "resin.processShipText": "உருவாக்கிய பிறகு, உங்கள் பின்கோடின் அடிப்படையில் ஷிப்பிங் நேரம் சேர்க்கப்படும்.",
   "resin.allCollections": "எல்லா கலெக்ஷன்களும்",
   "resin.categories": "வகைகள்",
   "resin.createTitle": "நாங்கள் உருவாக்குபவை",
@@ -556,7 +587,7 @@ const ta: Record<Key, string> = {
     "உங்களுக்குப் பிடித்த நிறங்கள், பெயர்கள், புகைப்படங்கள், பூக்கள், மினுமினுப்பு, டிசைன்களைத் தேர்ந்தெடுங்கள். உங்கள் சொந்த ரெஃபரன்ஸ் டிசைன்களையும் அனுப்பலாம்; உங்கள் கனவை நனவாக்க உங்களுடன் இணைந்து செயல்படுவோம்.",
   "resin.orderTitle": "ஆர்டர் தகவல்",
   "resin.orderList":
-    "• வழக்கமான ஆர்டர்கள்: 7–10 நாட்களுக்கு முன்பே ஆர்டர் செய்யுங்கள்.\n• மொத்த ஆர்டர்கள்: குறைந்தது 15 நாட்களுக்கு முன்பே ஆர்டர் செய்யுங்கள்.\n• மொத்த ஆர்டர்களுக்குச் சிறப்புத் தள்ளுபடி உண்டு.\n• முன்பணம் செலுத்திய பிறகே ஆர்டர் உறுதி செய்யப்படும்.\n• கேஷ் ஆன் டெலிவரி தற்போது இல்லை.\n• ஷிப்பிங் கட்டணம் உங்கள் இடத்தைப் பொறுத்தது.",
+    "• ஒரு டிசைனைத் தேர்ந்தெடுத்து, உங்கள் தனிப்பயன் விவரங்களை WhatsApp-இல் அனுப்புங்கள்.\n• வழக்கமான ஆர்டர்கள் 3–5 நாட்களில் உருவாக்கப்படும்.\n• உருவாக்கிய பிறகு, Shiprocket உங்கள் பின்கோடின் அடிப்படையில் டெலிவரி நேரத்தைக் கணக்கிடும்.\n• மொத்த ஆர்டர்களுக்கு கூடுதல் திட்டமிடல் தேவை — நேரத்திற்காக மெசேஜ் செய்யுங்கள்.\n• விலை மற்றும் பேமெண்ட் WhatsApp அல்லது Instagram-இல் உறுதி செய்யப்படும்.",
   "resin.closing":
     "ஒவ்வொரு பொருளும் பொறுமையுடனும் ஆர்வத்துடனும் நுணுக்கமான கவனத்துடனும் கையால் செய்யப்படுகிறது. கையால் செய்த இரண்டு படைப்புகள் ஒருபோதும் ஒரே மாதிரி இருக்காது, அதுவே அவற்றைச் சிறப்பாக்குகிறது!",
   "resin.facts":
@@ -566,8 +597,8 @@ const ta: Record<Key, string> = {
   "resin.tagline": "மகிழ்ச்சியை உருவாக்குகிறோம். நினைவுகளைப் பாதுகாக்கிறோம். ஒவ்வொரு லேயராக. 💜",
   "resin.explore": "கலெக்ஷனைப் பாருங்கள்",
   "resin.customiseWhatsApp": "WhatsApp-இல் தனிப்பயனாக்குங்கள்",
-  "resin.collectionTitle": "எங்கள் சிறந்த படைப்புகள்",
-  "resin.pickCategory": "எல்லா டிசைன்களையும் பார்க்க ஒரு வகையைத் தேர்ந்தெடுக்கவும்",
+  "resin.collectionTitle": "கலெக்ஷனைப் பாருங்கள்",
+  "resin.pickCategory": "முதலில் ஒரு கலெக்ஷனைத் தேர்ந்தெடுத்து, பிறகு டிசைன் வகையைத் தேர்ந்தெடுக்கவும்",
   "resin.search": "ரெசின் ஆர்ட் தேடுங்கள்: பெயர், எழுத்து, நிறம்…",
   "resin.searchButton": "தேடு",
   "resin.resultsFor": "தேடல் முடிவுகள்",
@@ -664,6 +695,9 @@ const ta: Record<Key, string> = {
   "pdp.pincode": "6 இலக்க பின்கோடு",
   "pdp.check": "சரிபார்",
   "pdp.checking": "சரிபார்க்கிறது…",
+  "pdp.productionTimePrefix": "ஆர்டருக்கு ஏற்ப தயாரிக்க",
+  "pdp.productionTimeSuffix": "நாட்கள் ஆகும்.",
+  "pdp.shiprocketAdds": "உங்கள் பின்கோடிற்கான நேரடி டெலிவரி நேரத்தை Shiprocket சேர்க்கும்.",
   "pdp.save": "சேமி",
   "pdp.saved": "சேமிக்கப்பட்டது",
   "cart.title": "உங்கள் கார்ட்",

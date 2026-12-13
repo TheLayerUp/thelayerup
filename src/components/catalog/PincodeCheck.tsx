@@ -6,7 +6,9 @@ import { checkPincode, type PincodeResult } from "@/server/actions/public";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 
-export default function PincodeCheck() {
+export type ProductionDays = { min: number; max: number };
+
+export default function PincodeCheck({ productionDays = { min: 3, max: 5 } }: { productionDays?: ProductionDays }) {
   const [result, setResult] = useState<PincodeResult | null>(null);
   const [pending, startTransition] = useTransition();
   const t = useT();
@@ -17,12 +19,16 @@ export default function PincodeCheck() {
       onSubmit={(e) => {
         e.preventDefault();
         const pin = String(new FormData(e.currentTarget).get("pincode") ?? "").trim();
-        startTransition(async () => setResult(await checkPincode(pin)));
+        startTransition(async () => setResult(await checkPincode(pin, productionDays)));
       }}
     >
       <label htmlFor="pdp-pincode" className="flex items-center gap-2 text-sm font-semibold">
         <MapPin className="h-4 w-4 text-primary" /> {t("pdp.checkDelivery")}
       </label>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        {t("pdp.productionTimePrefix")} {productionDays.min}–{productionDays.max} {t("pdp.productionTimeSuffix")}{" "}
+        {t("pdp.shiprocketAdds")}
+      </p>
       <div className="mt-2 flex gap-2">
         <input
           id="pdp-pincode"

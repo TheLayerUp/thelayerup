@@ -252,11 +252,11 @@ export async function resetPassword(_: FormState, formData: FormData): Promise<F
 
 export type PincodeResult = { ok: boolean; message: string };
 
-// Printing happens before the parcel is handed to the courier.
-const PRINT_DAYS = { min: 2, max: 4 };
+// Resin pieces are made before the parcel is handed to the courier.
+const DEFAULT_PRODUCTION_DAYS = { min: 3, max: 5 };
 
 /** "Check delivery" on the product page. Uses live Shiprocket ETAs when configured. */
-export async function checkPincode(pincode: string): Promise<PincodeResult> {
+export async function checkPincode(pincode: string, productionDays = DEFAULT_PRODUCTION_DAYS): Promise<PincodeResult> {
   if (!/^[1-9]\d{5}$/.test(pincode)) return { ok: false, message: "Enter a valid 6-digit pincode." };
   if (!(await rateLimit("pincode"))) return { ok: false, message: RATE_LIMITED };
 
@@ -265,8 +265,16 @@ export async function checkPincode(pincode: string): Promise<PincodeResult> {
     return { ok: false, message: `Couriers don't reach ${pincode} yet. Message us and we'll find a way.` };
   }
   const transit = estimate?.transitDays;
-  const range = transit
-    ? `${PRINT_DAYS.min + transit}–${PRINT_DAYS.max + transit} days`
-    : "3–7 business days after printing";
-  return { ok: true, message: `Delivers to ${pincode} in ${range}.` };
+  if (!transit) {
+    return {
+      ok: true,
+      message: `Made in ${productionDays.min}–${productionDays.max} days. Shiprocket will confirm delivery time for ${pincode} when your order is booked.`,
+    };
+  }
+  const totalMin = productionDays.min + transit;
+  const totalMax = productionDays.max + transit;
+  return {
+    ok: true,
+    message: `Made in ${productionDays.min}–${productionDays.max} days, then Shiprocket estimates ${transit} shipping day${transit === 1 ? "" : "s"} to ${pincode} (${totalMin}–${totalMax} days total).`,
+  };
 }

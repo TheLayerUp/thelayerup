@@ -225,7 +225,9 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             )}
           </div>
 
-          {(product.stock > 0 || !showPricing) && <PincodeCheck />}
+          {(product.stock > 0 || !showPricing) && (
+            <PincodeCheck productionDays={resin ? { min: 3, max: 5 } : { min: 2, max: 4 }} />
+          )}
 
           {specs.length > 0 && (
             <dl className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-surface p-5">
@@ -247,7 +249,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                 icon: showPricing ? ShieldCheck : MessageCircle,
                 label: showPricing ? "pdp.trustSecure" : "pdp.trustChat",
               },
-              { icon: Hammer, label: "pdp.trustPrinted" },
+              { icon: Hammer, label: resin ? "resin.processMake" : "pdp.trustPrinted" },
             ].map((b) => (
               <div key={b.label} className="flex flex-col items-center gap-2 rounded-2xl border border-border p-3">
                 <b.icon className="h-5 w-5 text-primary" />
