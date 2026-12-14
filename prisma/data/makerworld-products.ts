@@ -22,6 +22,8 @@ export type MakerWorldProduct = {
   category: "lamps" | "planters" | "desk-tech" | "keychains" | "wall-art" | "gifts" | "figures" | "masks";
   material: string;
   color?: string;
+  dimensions?: string;
+  featured?: boolean;
   description: string;
   features: string[];
   image: string;
@@ -38,6 +40,7 @@ export const makerworldProducts: MakerWorldProduct[] = [
     category: "lamps",
     material: PLA,
     color: "Green with gold star",
+    featured: true,
     description:
       "A festive 3D-printed Christmas tree topped with a star and built-in ornaments, ready to glow with a tea light or fairy LEDs.",
     features: ["Festive tabletop decor", "Designed for warm LED lighting", "Great seasonal gift"],
@@ -99,6 +102,7 @@ export const makerworldProducts: MakerWorldProduct[] = [
     name: "Minimalist Desk Organiser & Phone Stand",
     category: "desk-tech",
     material: PLA,
+    featured: true,
     description:
       "A compact all-in-one desk caddy with an angled phone stand, pen cup and catch-all tray for small essentials.",
     features: [
@@ -115,6 +119,7 @@ export const makerworldProducts: MakerWorldProduct[] = [
     category: "desk-tech",
     material: PLA,
     color: "White",
+    featured: true,
     description:
       "A striking geometric wireframe sculpture illustrating a wormhole grid — an eye-catching conversation piece for desks and bookshelves.",
     features: ["Clean geometric grid structure", "Great gift for physics and sci-fi fans"],
@@ -129,6 +134,8 @@ export const makerworldProducts: MakerWorldProduct[] = [
     category: "keychains",
     material: PLA,
     color: "White and yellow",
+    dimensions: "5.5 × 5.5 cm",
+    featured: true,
     description: "A cheerful white daisy keychain with a bright yellow centre for your keys, backpack or tote.",
     features: ["Two-colour print", "Lightweight everyday accessory"],
     image: "/images/products/daisy-keychain.webp",
@@ -279,17 +286,27 @@ export const makerworldProducts: MakerWorldProduct[] = [
 
 // Existing price-chart drafts that correspond to models in this MakerWorld export.
 // The import script only attaches these preview images when the product has no photos yet.
-export const makerworldMatchedImages: { slug: string; image: string }[] = [
-  { slug: "santa-toy", image: "/images/products/santa-toy.webp" },
+// `publish: true` marks unique non-duplicate entries visible in the shop when `--publish` is passed.
+export const makerworldMatchedImages: { slug: string; image: string; publish?: boolean; dimensions?: string }[] = [
+  { slug: "santa-toy", image: "/images/products/santa-toy.webp", publish: true },
   { slug: "santa-toy-small", image: "/images/products/santa-toy.webp" },
-  { slug: "robot-fidget", image: "/images/products/robot-fidget.webp" },
-  { slug: "temple-frame", image: "/images/products/temple-frame.webp" },
+  { slug: "robot-fidget", image: "/images/products/robot-fidget.webp", publish: true },
+  { slug: "temple-frame", image: "/images/products/temple-frame.webp", publish: true },
   { slug: "one-piece-coaster-single", image: "/images/products/one-piece-coaster-set.webp" },
   { slug: "one-piece-coasters-set-of-2", image: "/images/products/one-piece-coaster-set.webp" },
   { slug: "one-piece-coasters-set-of-4", image: "/images/products/one-piece-coaster-set.webp" },
   { slug: "one-piece-coasters-full-set", image: "/images/products/one-piece-coaster-set.webp" },
-  { slug: "goku-wall-art", image: "/images/products/goku-wall-art.webp" },
-  { slug: "angel-wings", image: "/images/products/angel-wings.webp" },
-  { slug: "ninja-pen-holder", image: "/images/products/ninja-pen-holder.webp" },
-  { slug: "batarang", image: "/images/products/batarang.webp" },
+  { slug: "goku-wall-art", image: "/images/products/goku-wall-art.webp", publish: true },
+  { slug: "angel-wings", image: "/images/products/angel-wings.webp", publish: true },
+  { slug: "ninja-pen-holder", image: "/images/products/ninja-pen-holder.webp", publish: true },
+  { slug: "batarang", image: "/images/products/batarang.webp", publish: true, dimensions: "14 × 5 cm" },
+];
+
+// Homepage reel products (already have real photos + full reel videos) to publish alongside MakerWorld items.
+export const reelPublishSlugs: { slug: string; featured?: boolean }[] = [
+  { slug: "swirl-lamp", featured: true },
+  { slug: "gopuram-glow", featured: true },
+  { slug: "one-piece-coasters" },
+  { slug: "wavy-clock", featured: true },
+  { slug: "name-sign", featured: true },
 ];

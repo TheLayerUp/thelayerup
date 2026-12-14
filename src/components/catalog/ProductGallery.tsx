@@ -12,8 +12,8 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
   const current = images[active];
 
   return (
-    <div className="space-y-3 lg:sticky lg:top-28 lg:self-start">
-      <div className="relative aspect-square overflow-hidden rounded-3xl border border-border bg-surface-2">
+    <div className="w-full min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
+      <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border bg-surface-2">
         {isVideoUrl(current) ? (
           // key: a fresh element per clip, so switching thumbnails stops the old one.
           <video

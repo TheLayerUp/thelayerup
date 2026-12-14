@@ -44,7 +44,7 @@ export default function CTASection() {
             ))}
           </ul>
           <Link
-            href="/custom-order"
+            href="/customize#custom-print"
             className={buttonVariants({ variant: "glow", size: "xl", className: "group mt-10" })}
           >
             <Upload className="h-5 w-5" />

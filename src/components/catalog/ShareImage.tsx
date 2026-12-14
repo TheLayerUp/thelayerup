@@ -60,21 +60,21 @@ export default function ShareImage({ src, name }: { src: string; name: string })
   };
 
   const btn =
-    "flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-semibold transition-colors hover:bg-surface-2 sm:text-sm";
+    "flex h-11 min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-border px-1.5 text-xs font-semibold transition-colors hover:bg-surface-2 sm:px-3 sm:text-sm";
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid min-w-0 grid-cols-3 gap-2">
       <button type="button" onClick={share} className={btn}>
-        <Share2 className="h-4 w-4" />
-        {t("share.share")}
+        <Share2 className="h-4 w-4 shrink-0" />
+        <span className="truncate">{t("share.share")}</span>
       </button>
       <button type="button" onClick={copyImage} className={btn}>
-        <Copy className="h-4 w-4" />
-        {t("share.copyImage")}
+        <Copy className="h-4 w-4 shrink-0" />
+        <span className="truncate">{t("share.copyImage")}</span>
       </button>
       <button type="button" onClick={copyLink} className={btn}>
-        <Link2 className="h-4 w-4" />
-        {t("share.copyLink")}
+        <Link2 className="h-4 w-4 shrink-0" />
+        <span className="truncate">{t("share.copyLink")}</span>
       </button>
     </div>
   );

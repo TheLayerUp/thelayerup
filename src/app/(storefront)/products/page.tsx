@@ -78,7 +78,7 @@ async function Results({ searchParams }: Pick<PageProps<"/products">, "searchPar
           <Link href="/products" className={buttonVariants({ variant: "outline" })}>
             <T k="shop.clear" />
           </Link>
-          <Link href="/custom-order" className={buttonVariants()}>
+          <Link href="/customize#custom-print" className={buttonVariants()}>
             <T k="nav.custom" />
           </Link>
         </div>

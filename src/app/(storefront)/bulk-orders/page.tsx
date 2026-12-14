@@ -37,7 +37,7 @@ export default function BulkOrdersPage() {
           <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
             From 25 pieces up. Add your logo or names, pick colours, and we&apos;ll print, pack and ship across India.
           </p>
-          <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
+          <dl className="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
             {tiers.map((t) => (
               <div key={t.label} className="rounded-2xl border border-border bg-surface p-4">
                 <dt className="text-xs text-muted-foreground">{t.label}</dt>

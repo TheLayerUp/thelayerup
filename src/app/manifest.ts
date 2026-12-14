@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [{ src: "/images/logo.png", sizes: "640x640", type: "image/png", purpose: "any" }],
     shortcuts: [
       { name: "Shop", url: "/products" },
-      { name: "Custom print", url: "/custom-order" },
+      { name: "Design your own & custom print", url: "/customize" },
       { name: "Track order", url: "/track" },
     ],
   };

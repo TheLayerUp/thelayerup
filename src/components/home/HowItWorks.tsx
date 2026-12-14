@@ -23,7 +23,7 @@ const steps = [
   {
     icon: Truck,
     title: "Delivered",
-    description: "Dispatched in 2–4 days, then 3–7 days with the courier, tracked all the way.",
+    description: "Made in 3–5 days, then Shiprocket adds the courier time for your pincode, with tracking all the way.",
   },
 ];
 

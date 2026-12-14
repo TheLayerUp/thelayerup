@@ -11,7 +11,7 @@ const policies: Record<string, { title: string; sections: { h: string; p: string
     sections: [
       {
         h: "Processing time",
-        p: "Every item is printed to order. Orders are usually printed, finished and dispatched within 2–4 business days. Custom orders follow the timeline in your quote.",
+        p: "Every item is printed to order. Orders are usually printed, finished and dispatched within 3–5 business days. Custom orders follow the timeline in your quote.",
       },
       {
         h: "Delivery",

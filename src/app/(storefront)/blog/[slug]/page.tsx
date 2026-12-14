@@ -96,7 +96,7 @@ async function BlogPost({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
         <p className="font-display text-2xl font-bold">Got something to print?</p>
         <p className="mt-2 opacity-70">Get an instant estimate from your STL, or describe your idea.</p>
         <Link
-          href="/custom-order"
+          href="/customize#custom-print"
           className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
         >
           Start a custom print <ArrowRight className="h-4 w-4" />

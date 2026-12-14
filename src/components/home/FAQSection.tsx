@@ -6,7 +6,7 @@ import SectionHeading from "./SectionHeading";
 const faqs = [
   {
     q: "How long does delivery take?",
-    a: "Everything is printed to order: we dispatch within 2–4 business days, then the courier delivers in 3–7 business days with live tracking. Enter your pincode on any product page for an estimate.",
+    a: "Everything is printed to order: we dispatch within 3–5 business days, then Shiprocket estimates courier delivery with live tracking. Enter your pincode on any product page for an estimate.",
   },
   {
     q: "How much is shipping?",
@@ -38,7 +38,7 @@ export default function FAQSection() {
           <SectionHeading index="06" eyebrow="FAQ" title="Good questions" />
           <p className="-mt-6 text-muted-foreground">
             Something else on your mind?{" "}
-            <Link href="/contact" className="font-semibold text-foreground underline-offset-4 hover:underline">
+            <Link href="/about#contact" className="font-semibold text-foreground underline-offset-4 hover:underline">
               Get in touch
             </Link>{" "}
             or message us on WhatsApp.

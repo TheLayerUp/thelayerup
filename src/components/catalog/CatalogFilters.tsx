@@ -88,13 +88,51 @@ export default function CatalogFilters({ categories, materials }: Props) {
         </div>
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="sm:hidden">
+        <label htmlFor="catalog-category" className="sr-only">
+          Category
+        </label>
+        <Select
+          id="catalog-category"
+          aria-label="Category"
+          value={active}
+          onChange={(e) => update({ category: e.target.value || null })}
+        >
+          <option value="">{t("shop.all")}</option>
+          {categories.map((cat) => (
+            <option key={cat.slug} value={cat.slug}>
+              {loc(cat.name, cat.nameHi)}
+            </option>
+          ))}
+        </Select>
+        <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={params.get("inStock") === "1"}
+              onChange={(e) => update({ inStock: e.target.checked ? "1" : null })}
+            />
+            In stock
+          </label>
+          {hasFilters && (
+            <button
+              onClick={() => startTransition(() => router.replace(pathname, { scroll: false }))}
+              className="flex min-h-11 items-center gap-1 px-2 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" /> Clear filters
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="-mx-4 hidden gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex sm:flex-wrap sm:px-0">
         {[{ slug: "", name: t("shop.all") }, ...categories].map((cat) => (
           <button
             key={cat.slug}
             onClick={() => update({ category: cat.slug || null })}
             className={cn(
-              "rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+              "min-h-11 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
               active === cat.slug
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -103,7 +141,7 @@ export default function CatalogFilters({ categories, materials }: Props) {
             {loc(cat.name, "nameHi" in cat ? cat.nameHi : null)}
           </button>
         ))}
-        <label className="flex cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 py-1.5 text-sm whitespace-nowrap text-muted-foreground">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm whitespace-nowrap text-muted-foreground">
           <input
             type="checkbox"
             className="accent-primary"

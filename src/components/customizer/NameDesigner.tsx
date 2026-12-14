@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Download, Minus, Plus, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
@@ -253,7 +252,7 @@ export default function NameDesigner({ initial, canDownload }: Props) {
                 <span className="text-2xl font-bold">{formatPrice(price * qty)}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                PLA+ · printed to order in 2–4 days · shipping calculated at checkout
+                PLA+ · printed to order in 3–5 days · shipping calculated at checkout
               </p>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <div className="flex h-12 items-center justify-between rounded-xl border border-border sm:w-32">
@@ -287,7 +286,7 @@ export default function NameDesigner({ initial, canDownload }: Props) {
             <>
               <p className="text-sm font-semibold">Ask for pricing on WhatsApp or Instagram</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                PLA+ · printed to order in 2–4 days · we&apos;ll quote based on your design and delivery pincode
+                PLA+ · printed to order in 3–5 days · we&apos;ll quote based on your design and delivery pincode
               </p>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <div className="flex h-12 items-center justify-between rounded-xl border border-border sm:w-32">
@@ -342,9 +341,9 @@ export default function NameDesigner({ initial, canDownload }: Props) {
                   <span>
                     {line}
                     {i === 1 && (
-                      <Link href="/custom-order" className="font-medium text-primary-strong underline">
+                      <a href="#custom-print" className="font-medium text-primary-strong underline">
                         Request a custom print
-                      </Link>
+                      </a>
                     )}
                   </span>
                 </li>

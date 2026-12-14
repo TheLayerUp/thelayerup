@@ -1,13 +1,44 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getCategories } from "@/server/queries/catalog";
+import { getCategories, RESIN_PREFIX } from "@/server/queries/catalog";
 import SectionHeading from "./SectionHeading";
 import { L } from "@/i18n/LanguageProvider";
 
 export default async function CategorySection() {
   // Empty categories ("0 designs") are dead ends; only show ones with live products.
-  const categories = (await getCategories()).filter((c) => c._count.products > 0);
-  if (categories.length === 0) return null;
+  // Resin Art has its own dedicated gallery page, so group all resin-* subcategories into one card.
+  const allCategories = (await getCategories()).filter((c) => c._count.products > 0);
+  const printCategories = allCategories.filter((c) => !c.slug.startsWith(RESIN_PREFIX));
+  const resinCount = allCategories
+    .filter((c) => c.slug.startsWith(RESIN_PREFIX))
+    .reduce((sum, c) => sum + c._count.products, 0);
+
+  const cards = [
+    ...printCategories.map((cat) => ({
+      id: cat.id,
+      href: `/products?category=${cat.slug}`,
+      name: cat.name,
+      nameHi: cat.nameHi,
+      description: cat.description,
+      emoji: cat.emoji ?? "✨",
+      count: cat._count.products,
+    })),
+    ...(resinCount > 0
+      ? [
+          {
+            id: "resin-art-collection",
+            href: "/resin-art",
+            name: "Resin Art",
+            nameHi: "रेज़िन आर्ट",
+            description: "Hand-poured keepsakes, keychains, frames & more",
+            emoji: "🌊",
+            count: resinCount,
+          },
+        ]
+      : []),
+  ];
+
+  if (cards.length === 0) return null;
 
   return (
     <section className="py-20 sm:py-28">
@@ -28,10 +59,10 @@ export default async function CategorySection() {
         />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {categories.map((cat, i) => (
+          {cards.map((cat, i) => (
             <Link
               key={cat.id}
-              href={`/products?category=${cat.slug}`}
+              href={cat.href}
               className="reveal group relative flex min-h-44 flex-col overflow-hidden rounded-[1.5rem] border border-border bg-surface p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-2xl hover:shadow-primary/25 sm:min-h-56 sm:rounded-[2rem] sm:p-6"
             >
               <div className="bg-layers absolute inset-0 opacity-60 transition-opacity group-hover:opacity-20" />
@@ -39,7 +70,7 @@ export default async function CategorySection() {
                 className="absolute top-2 right-2 text-[3.25rem] leading-none opacity-90 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6 sm:top-auto sm:-right-4 sm:-bottom-8 sm:text-[9rem]"
                 aria-hidden
               >
-                {cat.emoji ?? "✨"}
+                {cat.emoji}
               </span>
 
               <div className="relative flex items-start justify-between">
@@ -61,7 +92,7 @@ export default async function CategorySection() {
                   </p>
                 )}
                 <p className="mt-3 inline-flex rounded-full bg-background/70 px-2.5 py-0.5 text-xs font-semibold text-foreground sm:mt-4 sm:px-3 sm:py-1">
-                  {cat._count.products} {cat._count.products === 1 ? "design" : "designs"}
+                  {cat.count} {cat.count === 1 ? "design" : "designs"}
                 </p>
               </div>
             </Link>

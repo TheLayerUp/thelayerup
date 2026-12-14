@@ -22,7 +22,7 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
         <Suspense>
           <CartDrawer />
         </Suspense>
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
         <Footer />
         {/* Hides itself on cart/checkout via the pathname, so it streams in too. */}
         <Suspense>

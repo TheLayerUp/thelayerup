@@ -213,8 +213,8 @@ function Intro() {
   )}`;
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface to-surface p-6 sm:p-10 lg:p-12">
-      <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+    <section className="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface to-surface p-5 sm:p-10 lg:p-12">
+      <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <p className="text-xs font-semibold tracking-[0.22em] text-primary-strong uppercase">
             <T k="resin.heroEyebrow" />
@@ -226,14 +226,14 @@ function Intro() {
             <T k="resin.heroWelcome" />
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#collection" className={buttonVariants({ size: "lg" })}>
+            <a href="#collection" className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
               <T k="resin.explore" />
             </a>
             <a
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ size: "lg", variant: "outline", className: "gap-2" })}
+              className={buttonVariants({ size: "lg", variant: "outline", className: "w-full gap-2 sm:w-auto" })}
             >
               <WhatsAppIcon className="h-5 w-5" />
               <T k="resin.customiseWhatsApp" />
@@ -241,11 +241,11 @@ function Intro() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-background/75 p-5 shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-border bg-background/75 p-4 shadow-sm sm:p-6">
           <p className="text-sm font-semibold tracking-wide text-primary-strong uppercase">
             <T k="resin.processTitle" />
           </p>
-          <ol className="mt-5 space-y-5">
+          <ol className="mt-4 space-y-4 sm:mt-5 sm:space-y-5">
             <li className="flex gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary-strong">
                 1
@@ -254,7 +254,7 @@ function Intro() {
                 <p className="font-semibold">
                   <T k="resin.processChoose" />
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                <p className="mt-1 text-[13px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
                   <T k="resin.processChooseText" />
                 </p>
               </div>
@@ -267,7 +267,7 @@ function Intro() {
                 <p className="font-semibold">
                   <T k="resin.processMake" />
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                <p className="mt-1 text-[13px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
                   <T k="resin.processMakeText" />
                 </p>
               </div>
@@ -280,7 +280,7 @@ function Intro() {
                 <p className="font-semibold">
                   <T k="resin.processShip" />
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                <p className="mt-1 text-[13px] leading-5 text-muted-foreground sm:text-sm sm:leading-6">
                   <T k="resin.processShipText" />
                 </p>
               </div>
@@ -399,7 +399,7 @@ async function CollectionNav({ activeTab }: { activeTab?: string }) {
   const shown = tabs.filter((t) => t.filled.length > 0);
   return (
     <nav
-      className="mx-auto mb-10 flex max-w-5xl gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center"
+      className="-mx-4 mb-10 flex max-w-5xl [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-2 sm:mx-auto sm:flex-wrap sm:justify-center sm:px-0 [&::-webkit-scrollbar]:hidden"
       aria-label="Resin art collections"
     >
       <Link
@@ -657,7 +657,7 @@ function Empty() {
         <Link href="/products" className={buttonVariants({ variant: "outline" })}>
           <T k="nav.shop" />
         </Link>
-        <Link href="/custom-order" className={buttonVariants()}>
+        <Link href="/customize#custom-print" className={buttonVariants()}>
           <T k="nav.custom" />
         </Link>
       </div>

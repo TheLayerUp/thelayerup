@@ -95,7 +95,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
   ].filter((s) => s.value);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl min-w-0 px-4 py-8 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -118,13 +118,13 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
         </span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="space-y-3 lg:sticky lg:top-28 lg:self-start">
+      <div className="grid min-w-0 gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
           <ProductGallery images={product.imageUrls} name={product.name} />
           {product.modelUrl && <ModelViewer src={product.modelUrl} name={product.name} poster={product.coverImage} />}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap gap-2">
             {discount > 0 && <Badge>-{discount}% off</Badge>}
             {showPricing && product.stock === 0 && <Badge variant="secondary">Sold out</Badge>}
@@ -225,9 +225,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
             )}
           </div>
 
-          {(product.stock > 0 || !showPricing) && (
-            <PincodeCheck productionDays={resin ? { min: 3, max: 5 } : { min: 2, max: 4 }} />
-          )}
+          {(product.stock > 0 || !showPricing) && <PincodeCheck productionDays={{ min: 3, max: 5 }} />}
 
           {specs.length > 0 && (
             <dl className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-surface p-5">
