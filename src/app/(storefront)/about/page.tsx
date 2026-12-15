@@ -1,310 +1,255 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Heart,
-  Layers,
-  MapPin,
-  Moon,
-  PackageCheck,
-  Palette,
-  PenTool,
-  Printer,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  Tag,
-  Users,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Layers, MapPin, Moon, Printer, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { contactLinks, site } from "@/config/site";
-import { InstagramIcon, WhatsAppIcon } from "@/components/icons/BrandIcons";
+import { site } from "@/config/site";
 import { teamMembers } from "@/config/team";
 
 export const metadata: Metadata = {
-  title: "About & Contact",
-  description: `The story behind ${site.name} — born from a 2 AM conversation in Chennai, driven by human emotions over money, and dedicated to quality 3D prints at fair prices.`,
+  title: "About Us",
+  description: `How ${site.name} began at 2 AM in Chennai five friends, one Bambu Lab A1, and a mission built on human emotions over money.`,
 };
 
-const studioHighlights = [
-  { value: "Chennai", label: "Home studio, shipping across India" },
-  { value: "Bambu Lab A1", label: "With AMS Combo multi-color setup" },
-  { value: "PLA & PETG", label: "Calibrated for detail & durability" },
-  { value: "100%", label: "Hand-inspected before shipping" },
-];
-
-const originChapters = [
+const timeline = [
   {
-    time: "1:00 – 2:00 AM",
-    chapter: "01",
-    title: "The Late-Night Spark",
-    icon: Moon,
-    description:
-      'In the middle of the night, Dino (Pragathiswar) tossed out a simple question: "Can we start a 3D printing business?" Kavin and Mohan Kumar did not hesitate for a second — they were immediately in.',
+    time: "1:30 AM",
+    title: "A random midnight question",
+    body: 'Dino (Pragathiswar) casually asked, "Can we start a 3D printing business?" Kavin and Mohan Kumar didn\'t even hesitate they were instantly in.',
   },
   {
     time: "2:00 AM",
-    chapter: "02",
-    title: "The Sleeping Co-Founder",
-    icon: Users,
-    description:
-      "Aravind wasn't even awake — he was peacefully sleeping through the entire conversation. Knowing he'd back the idea wholeheartedly, the friends drafted him in as a partner anyway. He woke up a co-founder.",
+    title: "The co-founder who slept through it",
+    body: "Aravind wasn't even awake. He was sleeping peacefully while we drafted him into the company anyway because we knew he's our guy. He woke up a partner.",
   },
   {
     time: "3:30 AM",
-    chapter: "03",
     title: "Named TheLayerUp",
-    icon: Layers,
-    description:
-      "Within a couple of hours that very same night, the team landed on a name that captured both the craft of 3D printing and the way we wanted to grow — one thoughtful layer at a time.",
+    body: "Within a couple of hours that same night, we had our name a nod to both how 3D printing works and how we wanted to build this studio: one honest layer at a time.",
   },
   {
-    time: "The Next Day",
-    chapter: "04",
-    title: "Domain, Website & First Videos",
-    icon: Sun,
-    description:
-      "No endless waiting. The very next day, Kavin bought the domain, built the website, and started posting videos online. Customers began discovering our work — and fell in love with the print quality.",
+    time: "Next Morning",
+    title: "Domain, website & first videos",
+    body: "No waiting around for the 'perfect' moment. The very next day, Kavin bought the domain, built the website, and started posting videos online. Customers started showing up and loved the print quality.",
   },
 ];
 
-const coreValues = [
+const promises = [
   {
-    icon: Heart,
-    title: "Human Emotions First",
-    description:
-      "Money is always secondary to the person receiving the piece. Whether it's a gift, a keepsake, or a personal idea, we build for the smile when the box opens.",
+    num: "01",
+    title: "Human emotions first",
+    body: "Money is always secondary. Whether it's a gift, a custom keepsake, or a desk piece, we print for the feeling when someone opens the box.",
   },
   {
-    icon: Award,
-    title: "Quality Without Compromise",
-    description:
-      "Clean layer lines, dialed-in tolerances, and smooth finishes. If a print isn't good enough for our own desk, it never leaves our studio.",
+    num: "02",
+    title: "Best-in-class quality",
+    body: "No factory conveyor belts. Every single piece is sliced with care, printed cleanly, and checked by hand before it ever gets packed.",
   },
   {
-    icon: Tag,
-    title: "Fair & Affordable Pricing",
-    description:
-      "Great custom 3D prints shouldn't feel out of reach. We keep our pricing honest and reasonable so thoughtful, made-for-you pieces stay accessible to everyone.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Crafted with Care",
-    description:
-      "We are a small team that personally slices, prints, checks, and packs every order. Every parcel carries our names and our pride.",
-  },
-];
-
-const processSteps = [
-  {
-    step: "01",
-    icon: PenTool,
-    title: "Design",
-    description:
-      "We prepare and calibrate the 3D model — whether from our catalog or your custom idea — tuning orientation, colors, and layer settings for the cleanest finish.",
-  },
-  {
-    step: "02",
-    icon: Printer,
-    title: "Print & Inspect",
-    description:
-      "Printed on our Bambu Lab A1 + AMS Combo in PLA or PETG, then carefully hand-checked for surface smoothness, strength, and multi-color crispness.",
-  },
-  {
-    step: "03",
-    icon: PackageCheck,
-    title: "Pack & Ship",
-    description:
-      "Cushioned and securely packed in our Chennai studio, then shipped across India with tracking so it arrives safe and ready to enjoy.",
+    num: "03",
+    title: "Reasonable, honest pricing",
+    body: "Great 3D prints shouldn't feel out of reach. We keep our prices fair and transparent so anyone can bring an idea to life.",
   },
 ];
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen">
-      {/* Hero */}
-      <section className="bg-layers relative border-b border-border py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary-strong">
-            <Heart className="h-3.5 w-3.5" />
-            <span>Our Story &amp; Mission</span>
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-            Built on Human Connection,
-            <br />
-            <span className="text-gradient">Printed Layer by Layer</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {site.name} started as a spontaneous 2 AM idea among friends in Chennai — united by one simple belief: human
-            emotions come before margins, and everyone deserves beautifully crafted 3D prints at a fair, affordable
-            price.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/products" className={buttonVariants({ size: "lg" })}>
-              Explore Our Prints
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/customize" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Bring a Custom Idea
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Studio Highlights */}
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
-            {studioHighlights.map((item) => (
-              <div key={item.label} className="text-center">
-                <div className="text-xl font-bold sm:text-2xl lg:text-3xl">{item.value}</div>
-                <div className="mt-1 text-xs text-muted-foreground sm:text-sm">{item.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Origin Story: The 2 AM Spark */}
-      <section className="py-16 sm:py-24">
+      {/* Editorial Hero + Collectible Crew Strip */}
+      <section className="bg-layers relative overflow-hidden border-b border-border pt-12 pb-16 sm:pt-20 sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold tracking-wider text-primary-strong uppercase">How It Started</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">The 2 AM Spark</h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Most companies begin with a pitch deck. Ours began past midnight with four friends, an impulsive question,
-              and one teammate who slept straight through becoming a co-founder.
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground shadow-xs backdrop-blur-xs">
+              <Moon className="h-3.5 w-3.5 text-primary-strong" />
+              <span>Est. around 2:00 AM · Chennai, India</span>
+            </div>
+
+            <h1 className="mt-6 font-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.25rem] lg:leading-[1.05]">
+              Born at 2 AM.
+              <br />
+              <span className="text-gradient">Printed with Heart.</span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Five friends, one dialed-in Bambu Lab A1, and a simple conviction: human emotions matter more than money.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {originChapters.map((item) => (
-              <article
-                key={item.chapter}
-                className="relative flex flex-col rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-primary/40"
-              >
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-strong">
-                    <item.icon className="h-3.5 w-3.5" />
-                    {item.time}
-                  </span>
-                  <span className="font-mono text-2xl font-black text-border">{item.chapter}</span>
-                </div>
-                <h3 className="text-lg font-semibold">{item.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-border bg-surface-2/70 p-6 text-center sm:p-8">
-            <p className="text-sm leading-relaxed text-foreground sm:text-base">
-              What started as a late-night spark turned into a real studio overnight. The moment our first customers
-              held our prints and told us how much they loved the quality, we knew {site.name} was here to stay.
+          {/* Staggered Clay Figurine Parade */}
+          <div className="mt-12 sm:mt-16">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 lg:gap-5">
+              {teamMembers.map((member, index) => (
+                <a
+                  key={member.slug}
+                  href={`#member-${member.slug}`}
+                  className={`group flex flex-col overflow-hidden rounded-[1.75rem] border border-border/80 bg-[#f6e6d7] shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-md dark:border-border dark:bg-[#f1dfce] ${
+                    index % 2 === 1 ? "lg:translate-y-4" : ""
+                  } ${index === 4 ? "col-span-2 mx-auto w-[calc(50%-0.375rem)] sm:col-span-1 sm:w-full" : ""}`}
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden">
+                    <Image
+                      src={member.image}
+                      alt={`${member.name} clay figurine portrait`}
+                      fill
+                      priority={index < 3}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-black/5 bg-surface px-3.5 py-2.5 dark:border-border">
+                    <span className="font-hand text-xl leading-none font-bold text-foreground">{member.shortName}</span>
+                    <span className="text-[11px] font-medium text-muted-foreground">{member.tag}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+            <p className="mt-6 text-center font-hand text-lg text-muted-foreground sm:mt-10">
+              ↑ yep, that&apos;s all five of us click any figurine to meet the human behind it
             </p>
           </div>
         </div>
       </section>
 
-      {/* Mission & Core Values: Human Emotions Over Money */}
-      <section className="border-y border-border bg-surface py-16 sm:py-24">
+      {/* The 2 AM Origin Story Sticky Editorial Split */}
+      <section className="py-16 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl rounded-3xl bg-foreground p-8 text-center text-background sm:p-12">
-            <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-primary/20 px-4 py-1.5 text-xs font-semibold tracking-wider text-primary uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
-              Our Guiding Mission
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Sticky Left Narrative Column */}
+            <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+              <p className="text-xs font-semibold tracking-[0.18em] text-primary-strong uppercase">Our Origin Story</p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.08]">
+                No pitch deck.
+                <br />
+                Just a 2 AM spark.
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+                Most businesses start with spreadsheets and investor slides. {site.name} started past midnight with
+                friends talking big, moving fast, and pulling their sleeping buddy onto the founding roster before
+                sunrise.
+              </p>
+
+              <blockquote className="mt-8 rounded-3xl border border-border bg-surface p-6">
+                <p className="font-hand text-2xl leading-snug text-foreground sm:text-[1.65rem]">
+                  &ldquo;Aravind had zero idea. He was sleeping peacefully we just decided he&apos;s our partner
+                  anyway.&rdquo;
+                </p>
+                <footer className="mt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  The night {site.name} was born
+                </footer>
+              </blockquote>
             </div>
-            <h2 className="text-2xl font-bold sm:text-4xl">Human Emotions Come First. Money Is Secondary.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed opacity-85 sm:text-base">
-              We didn&apos;t start {site.name} just to chase profits. We built it on a mission: to deliver the best
-              quality 3D prints at an affordable, reasonable cost — so heartfelt gifts, custom keepsakes, and clever
-              everyday designs are within everyone&apos;s reach.
+
+            {/* Right Connected Storyline */}
+            <div className="lg:col-span-7">
+              <ol className="relative space-y-6 border-l border-border pl-6 sm:space-y-8 sm:pl-10">
+                {timeline.map((step, i) => (
+                  <li key={step.time} className="relative">
+                    <span className="absolute top-6 -left-[calc(1.5rem+5px)] flex h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background sm:-left-[calc(2.5rem+5px)]" />
+                    <div className="rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-primary/40 sm:p-8">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary-strong">
+                          {step.time}
+                        </span>
+                        <span className="font-mono text-xs text-muted-foreground">0{i + 1} / 04</span>
+                      </div>
+                      <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">{step.title}</h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Manifesto Band Human Emotions Over Money */}
+      <section className="relative overflow-hidden bg-foreground py-16 text-background sm:py-24">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 14px)",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-background/20 bg-background/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-primary uppercase">
+              <Sparkles className="h-3.5 w-3.5" />
+              Why We Exist
+            </div>
+            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.1]">
+              Human emotions come first.
+              <span className="block text-primary">Money is secondary.</span>
+            </h2>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-background/75 sm:text-lg">
+              We&apos;re here on a mission to put genuinely great, finely finished 3D prints in your hands at an
+              affordable, reasonable cost. Not inflated boutique prices, not rushed mass-market plastic.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {coreValues.map((value) => (
-              <div
-                key={value.title}
-                className="rounded-3xl border border-border bg-background p-6 text-center transition-colors hover:border-primary/40"
-              >
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary-strong">
-                  <value.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-base font-semibold">{value.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{value.description}</p>
+          <div className="mt-12 grid gap-8 border-t border-background/15 pt-10 md:grid-cols-3 md:gap-10">
+            {promises.map((item) => (
+              <div key={item.num}>
+                <span className="font-mono text-xs font-semibold tracking-widest text-primary">{item.num}</span>
+                <h3 className="mt-2 font-display text-xl font-bold">{item.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-background/75">{item.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Meet the Team */}
-      <section className="py-16 sm:py-24">
+      {/* Meet the Crew Full-Height 3:4 Clay Figurine Profiles */}
+      <section className="py-16 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold tracking-wider text-primary-strong uppercase">The People Behind It</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Meet the Team</h2>
-            <p className="mt-3 text-base text-muted-foreground">
-              Five people in Chennai who care deeply about the craft, the details, and every person we print for.
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold tracking-[0.18em] text-primary-strong uppercase">The Crew</p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">
+                Five people. One small studio.
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Every message, slicer profile, and carefully wrapped parcel passes through these five pairs of hands in
+              Chennai.
             </p>
           </div>
 
           <div className="mt-12 flex flex-wrap justify-center gap-6">
             {teamMembers.map((member) => (
               <article
+                id={`member-${member.slug}`}
                 key={member.slug}
-                className="flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-colors hover:border-primary/40 sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+                className="group flex w-full scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
               >
-                {/* Portrait frame */}
-                <div
-                  className={`relative aspect-[4/3] w-full overflow-hidden border-b border-border bg-gradient-to-br ${member.accentClass}`}
-                >
-                  {member.image ? (
-                    <Image
-                      src={member.image}
-                      alt={`${member.name} — ${member.role} at ${site.name}`}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="bg-dots flex h-full w-full flex-col items-center justify-center p-6">
-                      <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-primary/30 bg-surface/90 shadow-sm backdrop-blur-xs">
-                        {member.privacyStylized ? (
-                          <div className="flex flex-col items-center justify-center">
-                            <Palette className="mb-0.5 h-5 w-5 text-primary-strong" />
-                            <span className="font-display text-xl font-bold tracking-tight text-foreground">
-                              {member.initials}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="font-display text-2xl font-bold tracking-tight text-foreground">
-                            {member.initials}
-                          </span>
-                        )}
-                      </div>
-                      <span className="mt-3 rounded-full border border-border bg-surface/85 px-3 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-xs">
-                        {member.badge}
-                      </span>
-                    </div>
-                  )}
+                <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-border/60 bg-[#f6e6d7]">
+                  <Image
+                    src={member.image}
+                    alt={`${member.name} ${member.role} at ${site.name}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute top-4 left-4 rounded-full border border-black/10 bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#1c120c] shadow-xs backdrop-blur-xs">
+                    {member.tag}
+                  </span>
                 </div>
 
-                {/* Details */}
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-lg font-bold">{member.name}</h3>
-                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary-strong">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl font-bold">{member.name}</h3>
+                      <p className="mt-0.5 text-xs font-medium tracking-wide text-primary-strong uppercase">
+                        {member.focus}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                       {member.role}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    {member.focus}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{member.bio}</p>
+                  <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground">{member.bio}</p>
                 </div>
               </article>
             ))}
@@ -312,75 +257,79 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Our Workshop / Printing Setup */}
+      {/* Honest Single-Printer Workshop Spec Bento */}
       <section className="border-y border-border bg-surface py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary-strong">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>Our Chennai Workshop</span>
-              </div>
-              <h2 className="mt-4 text-3xl font-bold sm:text-4xl">Small Setup. Serious Precision.</h2>
-              <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                We believe in being completely transparent about how your pieces are made. Right now, we run a focused,
-                carefully tuned single-printer studio — which means every single job gets our undivided attention from
-                first layer to final inspection.
-              </p>
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-[0.18em] text-primary-strong uppercase">Our Setup</p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              One printer. Zero shortcuts.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              We don&apos;t pretend to be a giant warehouse. Right now, we run a single, finely calibrated machine and
+              that means every order gets real attention from first layer to final check.
+            </p>
+          </div>
 
-              <div className="mt-8 rounded-3xl border border-border bg-background p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-strong">
+          <div className="mt-10 grid gap-5 lg:grid-cols-12">
+            {/* Main Machine Card */}
+            <div className="flex flex-col justify-between rounded-3xl border border-border bg-background p-7 sm:p-9 lg:col-span-7">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary-strong">
                     <Printer className="h-6 w-6" />
                   </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-bold">Bambu Lab A1 with AMS Combo</h3>
-                      <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                        1 Core Printer
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                      Equipped with the Automatic Material System (AMS), our Bambu Lab A1 delivers crisp multi-color
-                      prints, reliable dimensional accuracy, and remarkably smooth surface finishes.
-                    </p>
-                  </div>
+                  <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary-strong">
+                    01 Active Printer
+                  </span>
                 </div>
+                <h3 className="mt-6 font-display text-2xl font-bold sm:text-3xl">Bambu Lab A1 with AMS Combo</h3>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Paired with the Automatic Material System (AMS), our A1 lets us print crisp multi-color designs,
+                  smooth curves, and tight tolerances tuned and watched over personally for every single customer order.
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3 border-t border-border pt-6 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-primary-strong" /> Multi-color AMS prints
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-primary-strong" /> Hand-checked before dispatch
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-primary-strong" /> {site.contact.city}
+                </span>
               </div>
             </div>
 
-            <div className="space-y-5">
-              <div className="rounded-3xl border border-border bg-background p-6">
-                <h3 className="flex items-center gap-2 text-base font-bold">
-                  <Layers className="h-5 w-5 text-primary-strong" />
-                  Materials We Print With
-                </h3>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-border bg-surface p-4">
-                    <p className="text-sm font-bold text-foreground">PLA</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Vibrant colors, crisp fine details, and a clean matte-to-satin finish — ideal for lamps, gifts,
-                      keychains, and desk decor.
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-border bg-surface p-4">
-                    <p className="text-sm font-bold text-foreground">PETG</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Tougher, impact-resistant, and more heat-tolerant — calibrated for everyday functional mounts,
-                      stands, and durable accessories.
-                    </p>
-                  </div>
+            {/* Materials Column */}
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+              <div className="rounded-3xl border border-border bg-background p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 font-display text-xl font-bold">
+                    <Layers className="h-5 w-5 text-primary-strong" />
+                    PLA Filament
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">Detail & Finish</span>
                 </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                  Plant-based and clean-printing our go-to for lamps, gifts, figurines, desk decor, and sharp everyday
+                  detail.
+                </p>
               </div>
 
-              <div className="rounded-3xl border border-border bg-background p-6">
-                <h3 className="flex items-center gap-2 text-base font-bold">
-                  <CheckCircle2 className="h-5 w-5 text-primary-strong" />
-                  Hand-Checked Quality Control
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Before any print leaves Chennai, we personally inspect it under light for clean seams, color
-                  sharpness, fit, and finish. If anything looks off, we reprint it — no shortcuts.
+              <div className="rounded-3xl border border-border bg-background p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 font-display text-xl font-bold">
+                    <Layers className="h-5 w-5 text-primary-strong" />
+                    PETG Filament
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">Strength & Heat</span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                  Impact-resistant and tougher against heat chosen for functional brackets, everyday organizers, and
+                  hard-working custom parts.
                 </p>
               </div>
             </div>
@@ -388,87 +337,28 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Process */}
+      {/* Warm Closing CTA (Contact stays on /contact) */}
       <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold tracking-wider text-primary-strong uppercase">From Idea to Doorstep</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Our Process</h2>
-            <p className="mt-3 text-base text-muted-foreground">Three careful steps behind every parcel we send.</p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
-            {processSteps.map((item) => (
-              <div key={item.step} className="relative rounded-3xl border border-border bg-surface p-6 sm:p-7">
-                <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary-strong">
-                    <item.icon className="h-5 w-5" />
-                  </div>
-                  <span className="font-mono text-4xl font-black text-border">{item.step}</span>
-                </div>
-                <h3 className="text-lg font-semibold">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="scroll-mt-24 border-t border-border bg-surface py-14 sm:py-20">
-        <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-semibold tracking-wider text-primary-strong uppercase">About &amp; Contact</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Have a question or custom idea?</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">
-              Message us with the product name, colour, quantity and delivery pincode. We&apos;ll confirm the price and
-              timeline before you place the order.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <a
-              href={contactLinks.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ size: "lg" })}
-            >
-              <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
-            </a>
-            <a
-              href={contactLinks.instagramDm}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-              <InstagramIcon className="h-4 w-4" /> Instagram DM
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className="bg-layers border-t border-border py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold sm:text-4xl">Let&apos;s Make Something Meaningful</h2>
-          <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Browse our ready-to-print favorites or share a custom idea — we&apos;ll print it with care at a fair price.
+          <p className="font-hand text-2xl text-primary-strong sm:text-3xl">Want something made just for you?</p>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">
+            Let&apos;s print something meaningful.
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
+            Browse our ready-to-order 3D prints, customize your own idea, or reach out on our Contact page anytime.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/products" className={buttonVariants({ size: "lg" })}>
-              Browse Products
+              Explore 3D Prints
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/customize" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Custom 3D Print
+              Bring a Custom Idea
+            </Link>
+            <Link href="/contact" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+              Contact Us
             </Link>
           </div>
-          <p className="mt-6 text-sm text-muted-foreground">
-            Have a question or just want to say hello?{" "}
-            <Link href="#contact" className="font-semibold text-primary-strong underline-offset-4 hover:underline">
-              Reach out to us
-            </Link>
-            .
-          </p>
         </div>
       </section>
     </div>

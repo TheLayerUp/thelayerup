@@ -19,6 +19,7 @@ const navLinks: { href: string; label: Key }[] = [
   { href: "/customize", label: "nav.design" },
   { href: "/track", label: "nav.track" },
   { href: "/about", label: "nav.about" },
+  { href: "/contact", label: "nav.contact" },
 ];
 
 type LinkVariant = "desktop" | "mobile";

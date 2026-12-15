@@ -119,7 +119,7 @@ const en = {
   "nav.custom": "Custom Print",
   "nav.design": "Design Your Own",
   "nav.track": "Track Order",
-  "nav.about": "About & Contact",
+  "nav.about": "About",
   "nav.contact": "Contact",
   "hero.badge": "3D printed to order, shipped across India",
   "hero.h1a": "Objects that",
