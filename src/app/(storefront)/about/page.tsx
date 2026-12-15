@@ -3,19 +3,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Layers, MapPin, Moon, Printer, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { site } from "@/config/site";
+import { contactLinks, site } from "@/config/site";
 import { teamMembers } from "@/config/team";
+import { breadcrumbJsonLd, createPageMetadata, OG_BANNERS, serializeJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: `How ${site.name} began at 2 AM in Chennai five friends, one Bambu Lab A1, and a mission built on human emotions over money.`,
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "About Us | Born at 2 AM in Chennai",
+  description: `How ${site.name} began at 2 AM in Chennai: five friends, one Bambu Lab A1, and a mission built on human emotions over money.`,
+  path: "/about",
+  banner: "about",
+  keywords: [
+    "About TheLayerUp",
+    "Chennai 3D printing studio",
+    "Bambu Lab A1 India",
+    "custom 3D prints Chennai",
+    "TheLayerUp founders",
+  ],
+});
 
 const timeline = [
   {
     time: "1:30 AM",
     title: "A random midnight question",
-    body: 'Dino (Pragathiswar) casually asked, "Can we start a 3D printing business?" Kavin and Mohan Kumar didn\'t even hesitate they were instantly in.',
+    body: 'Dino (Pragathiswar) casually asked, "Can we start a 3D printing business?" Kavin and Mohan Kumar didn\'t even hesitate. They were instantly in.',
   },
   {
     time: "2:00 AM",
@@ -25,7 +35,7 @@ const timeline = [
   {
     time: "3:30 AM",
     title: "Named TheLayerUp",
-    body: "Within a couple of hours that same night, we had our name a nod to both how 3D printing works and how we wanted to build this studio: one honest layer at a time.",
+    body: "Within a couple of hours that same night, we had our name: a nod to both how 3D printing works and how we wanted to build this studio, one honest layer at a time.",
   },
   {
     time: "Next Morning",
@@ -53,8 +63,51 @@ const promises = [
 ];
 
 export default function AboutPage() {
+  const aboutJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: `About ${site.name}`,
+      url: `${site.url}/about`,
+      description: `How ${site.name} began at 2 AM in Chennai: five friends, one Bambu Lab A1, and a mission built on human emotions over money.`,
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: `${site.url}${OG_BANNERS.about.url}`,
+        width: OG_BANNERS.about.width,
+        height: OG_BANNERS.about.height,
+      },
+      mainEntity: {
+        "@type": "Organization",
+        "@id": `${site.url}/#organization`,
+        name: site.name,
+        url: site.url,
+        founder: teamMembers
+          .filter((m) => m.role === "Co-Founder")
+          .map((m) => ({
+            "@type": "Person",
+            name: m.name,
+            jobTitle: `${m.role}, ${m.focus}`,
+            description: m.bio,
+            image: `${site.url}${m.image}`,
+          })),
+        member: teamMembers.map((m) => ({
+          "@type": "Person",
+          name: m.name,
+          jobTitle: `${m.role}, ${m.focus}`,
+          description: m.bio,
+          image: `${site.url}${m.image}`,
+        })),
+      },
+    },
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "About Us", path: "/about" },
+    ]),
+  ];
+
   return (
     <div className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutJsonLd) }} />
       {/* Editorial Hero + Collectible Crew Strip */}
       <section className="bg-layers relative overflow-hidden border-b border-border pt-12 pb-16 sm:pt-20 sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -104,7 +157,7 @@ export default function AboutPage() {
               ))}
             </div>
             <p className="mt-6 text-center font-hand text-lg text-muted-foreground sm:mt-10">
-              ↑ yep, that&apos;s all five of us click any figurine to meet the human behind it
+              ↑ yep, that&apos;s all five of us. Click any figurine to meet the human behind it.
             </p>
           </div>
         </div>
@@ -130,7 +183,7 @@ export default function AboutPage() {
 
               <blockquote className="mt-8 rounded-3xl border border-border bg-surface p-6">
                 <p className="font-hand text-2xl leading-snug text-foreground sm:text-[1.65rem]">
-                  &ldquo;Aravind had zero idea. He was sleeping peacefully we just decided he&apos;s our partner
+                  &ldquo;Aravind had zero idea. He was sleeping peacefully, and we just decided he&apos;s our partner
                   anyway.&rdquo;
                 </p>
                 <footer className="mt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -286,7 +339,8 @@ export default function AboutPage() {
                 <h3 className="mt-6 font-display text-2xl font-bold sm:text-3xl">Bambu Lab A1 with AMS Combo</h3>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                   Paired with the Automatic Material System (AMS), our A1 lets us print crisp multi-color designs,
-                  smooth curves, and tight tolerances tuned and watched over personally for every single customer order.
+                  smooth curves, and tight tolerances, tuned and watched over personally for every single customer
+                  order.
                 </p>
               </div>
 
@@ -314,8 +368,8 @@ export default function AboutPage() {
                   <span className="font-mono text-xs text-muted-foreground">Detail & Finish</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  Plant-based and clean-printing our go-to for lamps, gifts, figurines, desk decor, and sharp everyday
-                  detail.
+                  Plant-based and clean-printing, it&apos;s our go-to for lamps, gifts, figurines, desk decor, and sharp
+                  everyday detail.
                 </p>
               </div>
 
@@ -328,8 +382,8 @@ export default function AboutPage() {
                   <span className="font-mono text-xs text-muted-foreground">Strength & Heat</span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  Impact-resistant and tougher against heat chosen for functional brackets, everyday organizers, and
-                  hard-working custom parts.
+                  Impact-resistant and tougher against heat, it&apos;s chosen for functional brackets, everyday
+                  organizers, and hard-working custom parts.
                 </p>
               </div>
             </div>
@@ -337,15 +391,16 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Warm Closing CTA (Contact stays on /contact) */}
-      <section className="py-16 sm:py-24">
+      {/* Warm Closing CTA + Contact anchor (/contact redirects to /about#contact) */}
+      <section id="contact" className="scroll-mt-24 py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <p className="font-hand text-2xl text-primary-strong sm:text-3xl">Want something made just for you?</p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">
             Let&apos;s print something meaningful.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
-            Browse our ready-to-order 3D prints, customize your own idea, or reach out on our Contact page anytime.
+            Browse our ready-to-order 3D prints, customize your own idea, or message us directly on WhatsApp or
+            Instagram anytime.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/products" className={buttonVariants({ size: "lg" })}>
@@ -355,9 +410,14 @@ export default function AboutPage() {
             <Link href="/customize" className={buttonVariants({ variant: "outline", size: "lg" })}>
               Bring a Custom Idea
             </Link>
-            <Link href="/contact" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-              Contact Us
-            </Link>
+            <a
+              href={contactLinks.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "ghost", size: "lg" })}
+            >
+              Chat on WhatsApp
+            </a>
           </div>
         </div>
       </section>
