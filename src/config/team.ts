@@ -57,7 +57,7 @@ export const teamMembers: readonly TeamMember[] = [
     role: "Team Member",
     focus: "Resin Art Production, Customers & Creative",
     tag: "Creative Eye",
-    bio: "Manages our complete resin art production, talks directly with customers, and drives the creative work behind our gifts, colors, and custom pieces.",
+    bio: "Helped us from our earliest days while running her own resin art work, then officially joined on Dec 3, 2026 to merge resin art into TheLayerUp. Manages complete resin art production, customers, and our creative work.",
     image: "/images/team/monisha.png",
   },
 ] as const;

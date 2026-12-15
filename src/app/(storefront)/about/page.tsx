@@ -23,24 +23,29 @@ export const metadata: Metadata = createPageMetadata({
 
 const timeline = [
   {
-    time: "1:30 AM",
-    title: "A random midnight question",
-    body: 'Dino (Pragathiswar) casually asked, "Can we start a 3D printing business?" Kavin and Mohan Kumar didn\'t even hesitate. They were instantly in.',
+    time: "Oct 10, 2026 · 2:00 AM",
+    title: "The 2 AM spark and our first printer",
+    body: 'Early morning on October 10, Dino (Pragathiswar) casually asked, "Can we start a 3D printing business?" Kavin and Mohan Kumar didn\'t hesitate for a second. We decided on the name TheLayerUp within a couple of hours and bought our very first 3D printer right away.',
   },
   {
-    time: "2:00 AM",
+    time: "Oct 10, 2026 · Still 2:00 AM",
     title: "The co-founder who slept through it",
     body: "Aravind wasn't even awake. He was sleeping peacefully while we drafted him into the company anyway because we knew he's our guy. He woke up a partner.",
   },
   {
-    time: "3:30 AM",
-    title: "Named TheLayerUp",
-    body: "Within a couple of hours that same night, we had our name: a nod to both how 3D printing works and how we wanted to build this studio, one honest layer at a time.",
+    time: "Oct 11, 2026",
+    title: "Domain bought, website built",
+    body: "No waiting around for the 'perfect' moment. The very next day, October 11, Kavin bought the domain and built the website from scratch.",
   },
   {
-    time: "Next Morning",
-    title: "Domain, website & first videos",
-    body: "No waiting around for the 'perfect' moment. The very next day, Kavin bought the domain, built the website, and started posting videos online. Customers started showing up and loved the print quality.",
+    time: "Oct 13, 2026",
+    title: "Live on Instagram & YouTube",
+    body: "We officially started posting our prints online on Instagram and YouTube on October 13, 2026. Customers quickly started reaching out and loving the print quality.",
+  },
+  {
+    time: "Dec 3, 2026",
+    title: "Monisha joins & Resin Art merges in",
+    body: "Monisha had already been helping us through our early days while running her own resin art and craft work. On December 3, she officially joined the team and merged her brand into TheLayerUp. Because of her, we now craft custom resin art, gifts, and keepsakes alongside 3D printing.",
   },
 ];
 
@@ -114,7 +119,7 @@ export default function AboutPage() {
           <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-4 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground shadow-xs backdrop-blur-xs">
               <Moon className="h-3.5 w-3.5 text-primary-strong" />
-              <span>Est. around 2:00 AM · Chennai, India</span>
+              <span>Est. Oct 10, 2026 · 2:00 AM · Chennai, India</span>
             </div>
 
             <h1 className="mt-6 font-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.25rem] lg:leading-[1.05]">
@@ -203,7 +208,9 @@ export default function AboutPage() {
                         <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary-strong">
                           {step.time}
                         </span>
-                        <span className="font-mono text-xs text-muted-foreground">0{i + 1} / 04</span>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          0{i + 1} / 0{timeline.length}
+                        </span>
                       </div>
                       <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">{step.title}</h3>
                       <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">{step.body}</p>
@@ -399,8 +406,8 @@ export default function AboutPage() {
             Let&apos;s print something meaningful.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
-            Browse our ready-to-order 3D prints, customize your own idea, or message us directly on WhatsApp or
-            Instagram anytime.
+            Browse our ready-to-order 3D prints and handmade resin art, customize your own idea, or message us directly
+            on WhatsApp or Instagram anytime.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/products" className={buttonVariants({ size: "lg" })}>
