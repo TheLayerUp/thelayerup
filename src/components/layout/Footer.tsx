@@ -17,7 +17,7 @@ const footerLinks = {
     { label: "Bulk & Corporate", href: "/bulk-orders" },
   ],
   Company: [
-    { label: "About & Contact", href: "/about" },
+    { label: "About & Contact", href: "/about#contact" },
     ...(site.features.blog ? [{ label: "Guides & Blog", href: "/blog" }] : []),
     { label: "Shipping Policy", href: "/policies/shipping" },
     { label: "Refunds & Cancellations", href: "/policies/refunds" },

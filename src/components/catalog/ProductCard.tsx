@@ -15,7 +15,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
   const addItem = useCartStore((s) => s.addItem);
   const t = useT();
   const loc = useLocalized();
-  const { id, slug, price, compareAtPrice, image, material, isNew, stock, nameHi } = product;
+  const { id, slug, price, compareAtPrice, image, isNew, stock, nameHi } = product;
   const name = loc(product.name, nameHi);
   const category = loc(product.category, product.categoryHi);
   const soldOut = stock <= 0;
@@ -57,10 +57,7 @@ export default function ProductCard({ product, priority }: { product: ProductCar
       </div>
 
       <div className="px-1 pt-3">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-          {category}
-          {material && <span className="tracking-normal normal-case"> · {material}</span>}
-        </p>
+        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">{category}</p>
         <h3 className="mt-1 line-clamp-1 text-sm font-semibold transition-colors group-hover:text-primary-strong sm:text-base">
           {name}
         </h3>
@@ -72,7 +69,9 @@ export default function ProductCard({ product, priority }: { product: ProductCar
             )}
           </div>
         ) : (
-          <p className="mt-1 text-xs font-medium text-primary-strong">{t("card.inquire")}</p>
+          <p className="mt-1 text-xs font-medium text-primary-strong">
+            {t("card.madeToOrder")} · {t("card.inquire")}
+          </p>
         )}
       </div>
     </Link>

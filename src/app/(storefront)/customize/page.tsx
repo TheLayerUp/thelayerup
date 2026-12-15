@@ -45,6 +45,10 @@ export default function CustomizePage({ searchParams }: PageProps<"/customize">)
             Create a personalised name keychain or desk stand in 3D, or scroll down to request a custom 3D print from
             your own file or idea.
           </p>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Share a reference-image link or 3D file link and your WhatsApp number. We&apos;ll confirm the material,
+            price and delivery timeline before printing.
+          </p>
         </div>
         <a
           href="#custom-print"

@@ -10,10 +10,9 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   categories: { slug: string; name: string; nameHi?: string | null }[];
-  materials: string[];
 }
 
-export default function CatalogFilters({ categories, materials }: Props) {
+export default function CatalogFilters({ categories }: Props) {
   const t = useT();
   const loc = useLocalized();
   const router = useRouter();
@@ -56,20 +55,7 @@ export default function CatalogFilters({ categories, materials }: Props) {
             className="h-11 w-full rounded-xl border border-border bg-surface pr-4 pl-11 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
           />
         </form>
-        <div className="grid grid-cols-2 gap-3 sm:flex">
-          <Select
-            aria-label="Material"
-            value={params.get("material") ?? ""}
-            onChange={(e) => update({ material: e.target.value || null })}
-            className="sm:w-40"
-          >
-            <option value="">{t("shop.allMaterials")}</option>
-            {materials.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </Select>
+        <div className="flex sm:w-44">
           <Select
             aria-label="Sort by"
             value={params.get("sort") ?? "featured"}
@@ -105,16 +91,7 @@ export default function CatalogFilters({ categories, materials }: Props) {
             </option>
           ))}
         </Select>
-        <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-primary"
-              checked={params.get("inStock") === "1"}
-              onChange={(e) => update({ inStock: e.target.checked ? "1" : null })}
-            />
-            In stock
-          </label>
+        <div className="mt-3 flex min-h-11 items-center justify-end gap-3">
           {hasFilters && (
             <button
               onClick={() => startTransition(() => router.replace(pathname, { scroll: false }))}
@@ -141,15 +118,6 @@ export default function CatalogFilters({ categories, materials }: Props) {
             {loc(cat.name, "nameHi" in cat ? cat.nameHi : null)}
           </button>
         ))}
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm whitespace-nowrap text-muted-foreground">
-          <input
-            type="checkbox"
-            className="accent-primary"
-            checked={params.get("inStock") === "1"}
-            onChange={(e) => update({ inStock: e.target.checked ? "1" : null })}
-          />
-          In stock
-        </label>
         {hasFilters && (
           <button
             onClick={() => startTransition(() => router.replace(pathname, { scroll: false }))}

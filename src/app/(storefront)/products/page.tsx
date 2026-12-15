@@ -7,7 +7,7 @@ import CatalogFilters from "@/components/catalog/CatalogFilters";
 import { buttonVariants } from "@/components/ui/button";
 import { T } from "@/i18n/LanguageProvider";
 import { site } from "@/config/site";
-import { getCatalog, getCategories, getMaterials, RESIN_PREFIX, type CatalogSort } from "@/server/queries/catalog";
+import { getCatalog, getCategories, RESIN_PREFIX, type CatalogSort } from "@/server/queries/catalog";
 
 export const metadata: Metadata = {
   title: "Shop all products",
@@ -23,7 +23,7 @@ function one(v: string | string[] | undefined) {
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
-  const [categories, materials] = await Promise.all([getCategories(), getMaterials()]);
+  const categories = await getCategories();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -39,7 +39,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           categories={categories
             .filter((c) => c._count.products > 0 && !c.slug.startsWith(RESIN_PREFIX))
             .map((c) => ({ slug: c.slug, name: c.name, nameHi: c.nameHi }))}
-          materials={materials.filter((material) => material.toLowerCase() !== "resin")}
         />
       </Suspense>
 
@@ -59,9 +58,7 @@ async function Results({ searchParams }: Pick<PageProps<"/products">, "searchPar
     category: category?.startsWith(RESIN_PREFIX) ? undefined : category,
     excludeResin: true,
     q: one(sp.q)?.slice(0, 80),
-    material: one(sp.material),
     sort: sort && SORTS.includes(sort) ? sort : "featured",
-    inStock: one(sp.inStock) === "1",
   });
 
   if (products.length === 0) {
