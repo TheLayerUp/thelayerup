@@ -36,7 +36,7 @@ export default function HowItWorks() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           inverted
-          index="03"
+          index="02"
           eyebrow="How it works"
           title={
             <>

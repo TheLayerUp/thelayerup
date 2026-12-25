@@ -12,7 +12,7 @@ export default async function TestimonialsSection() {
   return (
     <section className="border-y border-border bg-surface py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading index="05" eyebrow="Reviews" title="What customers are saying" />
+        <SectionHeading index="04" eyebrow="Reviews" title="What customers are saying" />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {reviews.map((r, i) => {

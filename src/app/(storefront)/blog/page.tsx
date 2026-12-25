@@ -3,11 +3,15 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { sortedPosts } from "@/content/blog";
 import { formatDate } from "@/lib/utils";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Guides & stories",
-  description: "3D printing guides: choosing materials, caring for prints and preparing files for custom orders.",
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "3D Printing Guides & Stories",
+  description:
+    "3D printing guides: choosing PLA vs PETG materials, caring for prints and preparing STL files for custom orders.",
+  path: "/blog",
+  banner: "home",
+});
 
 export default function BlogIndex() {
   const [first, ...rest] = sortedPosts();

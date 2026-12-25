@@ -21,6 +21,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "art:generate": "tsx scripts/generate-product-art.ts",
+    "og:generate": "node scripts/generate-og-banners.mjs",
     "reels:compress": "node scripts/compress-reels.mjs",
     "products:reels": "tsx scripts/add-reel-products.ts",
     "products:chart": "tsx scripts/add-price-chart-products.ts",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GoogleButton, LoginForm } from "@/components/auth/AuthForms";
 import { googleEnabled } from "@/server/auth";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (

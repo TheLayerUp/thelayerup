@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { Building2, Gift, Package, PartyPopper, Percent, Truck } from "lucide-react";
 import { CustomOrderForm } from "@/components/forms/InquiryForms";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Bulk & corporate orders",
+export const metadata: Metadata = createPageMetadata({
+  title: "Bulk & Corporate 3D Printed Orders",
   description:
-    "Branded 3D printed gifts, event giveaways and merchandise in bulk. Volume pricing, logo printing and pan-India delivery.",
-};
+    "Branded 3D printed gifts, wedding return gifts, event giveaways and corporate merchandise in bulk. Volume pricing, logo printing and pan-India delivery.",
+  path: "/bulk-orders",
+  banner: "bulkOrders",
+  keywords: [
+    "bulk 3D printed gifts India",
+    "corporate 3D printed gifts Chennai",
+    "custom wedding return gifts India",
+    "branded keychains bulk India",
+  ],
+});
 
 const uses = [
   { icon: Building2, title: "Corporate gifting", text: "Desk organisers, phone stands and nameplates with your logo." },

@@ -9,11 +9,14 @@ import { trackingEvents } from "@/server/shipping/shiprocket";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Track your order",
-  description: "Check the status of your TheLayerUp order.",
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "Track Your Order",
+  description: "Check live production and courier delivery status for your TheLayerUp order.",
+  path: "/track",
+  banner: "home",
+});
 
 export default function TrackPage({ searchParams }: PageProps<"/track">) {
   return (

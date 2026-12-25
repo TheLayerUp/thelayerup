@@ -1,16 +1,31 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import ProductCard from "./ProductCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProductCardData } from "@/server/queries/catalog";
+import { T } from "@/i18n/LanguageProvider";
 
 interface ProductGridProps {
   products: ProductCardData[];
   eyebrow?: string;
   title?: React.ReactNode;
   viewAllHref?: string;
+  initialVisible?: number;
 }
 
-export default function ProductGrid({ products, eyebrow, title, viewAllHref }: ProductGridProps) {
+export default function ProductGrid({
+  products,
+  eyebrow,
+  title,
+  viewAllHref,
+  initialVisible = products.length,
+}: ProductGridProps) {
+  const [visibleCount, setVisibleCount] = useState(initialVisible);
+  const visibleProducts = products.slice(0, visibleCount);
+  const hasMore = visibleCount < products.length;
+
   return (
     <section>
       {title && (
@@ -27,11 +42,23 @@ export default function ProductGrid({ products, eyebrow, title, viewAllHref }: P
         </div>
       )}
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-        {products.map((product, i) => (
+        {visibleProducts.map((product, i) => (
           // The first row is above the fold on the catalogue page, so load it eagerly.
           <ProductCard key={product.id} product={product} priority={i < 4} />
         ))}
       </div>
+
+      {hasMore && (
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((count) => Math.min(count + 12, products.length))}
+            className="min-h-11 rounded-full border border-border bg-surface px-5 text-sm font-semibold transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+          >
+            <T k="shop.showMore" amount={String(products.length - visibleCount)} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

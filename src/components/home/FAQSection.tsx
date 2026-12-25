@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { site } from "@/config/site";
+import { serializeJsonLd } from "@/lib/seo";
 import SectionHeading from "./SectionHeading";
 
 const faqs = [
@@ -31,11 +32,25 @@ const faqs = [
 ];
 
 export default function FAQSection() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <section className="py-20 sm:py-28">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-8">
         <div>
-          <SectionHeading index="06" eyebrow="FAQ" title="Good questions" />
+          <SectionHeading index="05" eyebrow="FAQ" title="Good questions" />
           <p className="-mt-6 text-muted-foreground">
             Something else on your mind?{" "}
             <Link href="/about#contact" className="font-semibold text-foreground underline-offset-4 hover:underline">

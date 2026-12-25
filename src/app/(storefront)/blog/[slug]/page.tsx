@@ -7,6 +7,7 @@ import { getPost, posts } from "@/content/blog";
 import { site } from "@/config/site";
 import { formatDate } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { createPageMetadata, OG_BANNERS, serializeJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -14,12 +15,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = getPost((await params).slug);
-  if (!post) return { title: "Post not found" };
-  return {
+  if (!post) return { title: "Post not found", robots: { index: false, follow: false } };
+  return createPageMetadata({
     title: post.title,
     description: post.excerpt,
-    openGraph: { type: "article", publishedTime: post.date },
-  };
+    path: `/blog/${post.slug}`,
+    banner: "home",
+    type: "article",
+    publishedTime: post.date,
+  });
 }
 
 // The slug is URL data, so the post streams in behind a skeleton and navigation stays instant.
@@ -48,18 +52,20 @@ async function BlogPost({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
     "@type": "Article",
     headline: post.title,
     description: post.excerpt,
+    image: `${site.url}${OG_BANNERS.home.url}`,
     datePublished: post.date,
-    author: { "@type": "Organization", name: site.name },
-    publisher: { "@type": "Organization", name: site.name },
+    author: { "@type": "Organization", name: site.name, url: site.url },
+    publisher: {
+      "@type": "Organization",
+      name: site.name,
+      logo: { "@type": "ImageObject", url: `${site.url}/images/logo.png` },
+    },
     mainEntityOfPage: `${site.url}/blog/${post.slug}`,
   };
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Link href="/blog" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> All guides
       </Link>

@@ -22,7 +22,7 @@ export default function CTASection() {
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <div>
           <SectionHeading
-            index="04"
+            index="03"
             eyebrow="Custom prints"
             title={
               <>

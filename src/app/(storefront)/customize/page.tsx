@@ -6,12 +6,22 @@ import { CustomOrderForm } from "@/components/forms/InquiryForms";
 import QuoteCalculator from "@/components/forms/QuoteCalculator";
 import { getSession } from "@/server/session";
 import { specFromParams } from "@/lib/customizer";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Design your own & custom 3D printing",
+export const metadata: Metadata = createPageMetadata({
+  title: "Design Your Own & Custom 3D Printing",
   description:
     "Design your own 3D printed name keychain or desk stand with live 3D preview, or upload your own STL file for a custom 3D print quote in Chennai.",
-};
+  path: "/customize",
+  banner: "customize",
+  keywords: [
+    "custom 3D printing Chennai",
+    "3D print STL file India",
+    "custom name keychain 3D printed",
+    "3D printing service India",
+    "personalised 3D print gift",
+  ],
+});
 
 const perks = [
   { icon: Box, text: "Live 3D preview" },

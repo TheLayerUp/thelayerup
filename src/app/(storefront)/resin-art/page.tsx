@@ -165,10 +165,22 @@ const CUSTOM_NOTE: Record<Custom, { k: Key; icon: typeof Palette }> = {
   photo: { k: "resin.customPhoto", icon: Camera },
 };
 
-export const metadata: Metadata = {
-  title: "Resin Art",
-  description: "Personalised resin art, memory preservation and handmade gifts from Chennai, shipped across India.",
-};
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Resin Art & Memory Keepsakes",
+  description:
+    "Personalised resin art, ocean wall clocks, floral preservation, photo frames and handmade gifts from Chennai, shipped across India.",
+  path: "/resin-art",
+  banner: "resinArt",
+  keywords: [
+    "resin art Chennai",
+    "handmade resin gifts India",
+    "resin ocean wall clock",
+    "flower preservation resin India",
+    "personalised resin keychains",
+  ],
+});
 
 const COLLECTIONS_URL = "/resin-art#collection";
 const tabUrl = (tab: Tab) => `/resin-art?tab=${tab.id}#collection`;

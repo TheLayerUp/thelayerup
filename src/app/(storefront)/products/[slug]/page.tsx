@@ -21,16 +21,24 @@ import { getProductBySlug, getRelatedProducts, RESIN_PREFIX } from "@/server/que
 import { formatDate, formatPrice } from "@/lib/utils";
 import { contactLinks, site, whatsappLink } from "@/config/site";
 import { isVideoUrl } from "@/lib/media";
+import { breadcrumbJsonLd, createPageMetadata, resolveSocialImage, serializeJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product not found" };
-  return {
+  if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
+  const isResin = product.category.slug.startsWith(RESIN_PREFIX);
+  const socialImg = resolveSocialImage(product.coverImage, isResin ? "resinArt" : "shop");
+  const description = product.description.replace(/\s+/g, " ").trim().slice(0, 160);
+  return createPageMetadata({
     title: product.name,
-    description: product.description.slice(0, 160),
-    openGraph: { images: [product.coverImage] },
-  };
+    description,
+    path: `/products/${product.slug}`,
+    image: {
+      ...socialImg,
+      alt: `${product.name} — ${site.name}`,
+    },
+  });
 }
 
 export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -87,6 +95,13 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
     }),
   };
 
+  const breadcrumbData = breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: resin ? "Resin Art" : "Shop", path: resin ? "/resin-art" : "/products" },
+    { name: product.category.name, path: resin ? "/resin-art" : `/products?category=${product.category.slug}` },
+    { name: product.name, path: `/products/${product.slug}` },
+  ]);
+
   const specs = [
     { label: "pdp.material", value: product.material },
     { label: "pdp.colour", value: product.color },
@@ -98,7 +113,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
     <div className="mx-auto max-w-7xl min-w-0 px-4 py-8 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([jsonLd, breadcrumbData]) }}
       />
 
       <nav className="mb-6 flex items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">

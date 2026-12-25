@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { site } from "@/config/site";
+import { createPageMetadata } from "@/lib/seo";
 
 // Starter templates — have these reviewed before launch. Razorpay requires
 // Terms, Privacy, Refund/Cancellation and Shipping policies to activate an account.
@@ -90,9 +91,23 @@ export function generateStaticParams() {
   return Object.keys(policies).map((slug) => ({ slug }));
 }
 
+const policyDescriptions: Record<string, string> = {
+  shipping: `Shipping timelines, Shiprocket delivery estimates and dispatch details for ${site.name} orders across India.`,
+  refunds: `Damaged item replacements, order cancellations and refund policy for ${site.name}.`,
+  privacy: `How ${site.name} collects, uses and protects your personal and order information.`,
+  terms: `Terms of service for ordering 3D printed products, resin art and custom designs from ${site.name}.`,
+};
+
 export async function generateMetadata({ params }: PageProps<"/policies/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: policies[slug]?.title ?? "Policy" };
+  const policy = policies[slug];
+  if (!policy) return { title: "Policy not found", robots: { index: false, follow: false } };
+  return createPageMetadata({
+    title: policy.title,
+    description: policyDescriptions[slug] ?? `${policy.title} for ${site.name}.`,
+    path: `/policies/${slug}`,
+    banner: "home",
+  });
 }
 
 export default function PolicyPage({ params }: PageProps<"/policies/[slug]">) {

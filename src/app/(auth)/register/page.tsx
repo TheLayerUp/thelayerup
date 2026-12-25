@@ -5,7 +5,7 @@ import { GoogleButton, RegisterForm } from "@/components/auth/AuthForms";
 import { googleEnabled } from "@/server/auth";
 import { site } from "@/config/site";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = { title: "Create account", robots: { index: false, follow: false } };
 
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (

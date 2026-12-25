@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Caveat, Cinzel, Cormorant_Garamond, Great_Vibes, Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { site } from "@/config/site";
+import { OG_BANNERS, organizationJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -22,28 +23,62 @@ const elegant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  applicationName: site.name,
   title: {
-    default: `${site.name} | 3D Printed Products, Designed for You`,
+    default: `${site.name} | 3D Printed Products, Resin Art & Custom Prints`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   keywords: [
-    "3D printing",
-    "3D printed products",
-    "custom 3D printing",
+    "3D printing Chennai",
+    "3D printed products India",
+    "custom 3D printing India",
     "3D printed lamps",
-    "3D printed decor",
+    "3D printed desk decor",
+    "personalised 3D printed keychains",
+    "resin art Chennai",
+    "handmade resin gifts India",
     "buy 3D prints India",
+    "TheLayerUp",
   ],
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
+  category: "shopping",
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
+    url: "/",
     siteName: site.name,
-    title: `${site.name} | 3D Printed Products`,
+    title: `${site.name} | 3D Printed Products, Resin Art & Custom Prints`,
     description: site.description,
-    images: ["/images/logo.png"],
+    images: [OG_BANNERS.home],
   },
-  icons: { apple: "/images/logo.png" },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} | 3D Printed Products, Resin Art & Custom Prints`,
+    description: site.description,
+    images: [OG_BANNERS.home.url],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/logo.png", type: "image/png", sizes: "640x640" },
+    ],
+    apple: "/images/logo.png",
+  },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
 };
 
@@ -64,6 +99,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd([organizationJsonLd(), websiteJsonLd()]),
+          }}
+        />
       </head>
       {/* suppressHydrationWarning: browser extensions add their own classes to <body> before React hydrates. */}
       <body
