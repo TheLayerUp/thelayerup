@@ -21,6 +21,7 @@ import { getProductBySlug, getRelatedProducts, RESIN_PREFIX } from "@/server/que
 import { formatDate, formatPrice } from "@/lib/utils";
 import { contactLinks, site, whatsappLink } from "@/config/site";
 import { isVideoUrl } from "@/lib/media";
+import { licenseLabel, requiresCredit } from "@/lib/makerworld";
 import { breadcrumbJsonLd, createPageMetadata, resolveSocialImage, serializeJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -253,6 +254,17 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                 </div>
               ))}
             </dl>
+          )}
+
+          {/* CC BY licences allow selling prints as long as the designer is credited. */}
+          {product.sourceUrl && product.sourceCreator && requiresCredit(product.sourceLicense) && (
+            <p className="mt-4 text-xs text-muted-foreground">
+              <T k="pdp.designBy" />{" "}
+              <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {product.sourceCreator}
+              </a>{" "}
+              ({licenseLabel(product.sourceLicense)})
+            </p>
           )}
 
           <div className="mt-6 grid grid-cols-3 gap-3 text-center text-xs text-muted-foreground">

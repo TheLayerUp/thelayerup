@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   cacheComponents: true,
+  experimental: {
+    // Room for one product photo (shrunk in the browser first). Vercel's own cap is 4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   partialPrefetching: true,
   images: {
     // Product images pasted into the admin can come from these hosts.

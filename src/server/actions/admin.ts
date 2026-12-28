@@ -20,6 +20,7 @@ import {
 import { sendPush } from "@/server/push";
 import { slugify } from "@/lib/utils";
 import { IMAGE_HOSTS, isAllowedImageUrl } from "@/config/images";
+import { needsPermission } from "@/server/services/product-import";
 import type { FormState } from "./public";
 
 function refreshCatalog(slug?: string) {
@@ -57,7 +58,23 @@ export async function saveProduct(_: FormState, formData: FormData): Promise<For
       },
     };
   }
+  // A model whose licence forbids selling prints can't go live on a tick of "Live on store" alone.
+  const source = id
+    ? await prisma.product.findUnique({
+        where: { id },
+        select: { sourceModelId: true, sourceLicense: true, licenseConfirmedAt: true },
+      })
+    : null;
+  const confirmed = formData.get("licenseConfirmed") === "on";
+  if (d.isActive && source && needsPermission(source) && !confirmed) {
+    return {
+      ok: false,
+      errors: { licenseConfirmed: "Tick this to publish, or untick “Live on store” to keep it hidden." },
+      message: "Confirm you have permission to sell this model.",
+    };
+  }
   const data = {
+    ...(source && needsPermission(source) && confirmed && { licenseConfirmedAt: new Date() }),
     name: d.name,
     slug,
     description: d.description,

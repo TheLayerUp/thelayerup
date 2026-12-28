@@ -5,12 +5,16 @@ import { prisma } from "@/server/db";
 import { requireAdmin } from "@/server/session";
 import { archiveProduct } from "@/server/actions/admin";
 import { PLACEHOLDER_IMAGE } from "@/server/queries/catalog";
+import MakerWorldImport from "@/components/admin/MakerWorldImport";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { photoOnly } from "@/lib/media";
+import { site } from "@/config/site";
 
 export const metadata = { title: "Products" };
+// Importing fetches photos and may ask an AI for the text.
+export const maxDuration = 120;
 
 export default async function AdminProducts() {
   await requireAdmin();
@@ -27,9 +31,13 @@ export default async function AdminProducts() {
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Products</h1>
-        <Link href="/admin/products/new" className={buttonVariants()}>
-          <Plus className="h-4 w-4" /> Add product
+        <Link href="/admin/products/new" className={buttonVariants({ variant: "outline" })}>
+          <Plus className="h-4 w-4" /> Add by hand
         </Link>
+      </div>
+
+      <div className="mt-6">
+        <MakerWorldImport />
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-3xl border border-border bg-surface">
@@ -38,7 +46,7 @@ export default async function AdminProducts() {
             <tr>
               <th className="p-4">Product</th>
               <th className="p-4">Category</th>
-              <th className="p-4 text-right">Price</th>
+              {site.features.pricing && <th className="p-4 text-right">Price</th>}
               <th className="p-4 text-right">Stock</th>
               <th className="p-4 text-right">Sold</th>
               <th className="p-4">Status</th>
@@ -66,7 +74,7 @@ export default async function AdminProducts() {
                   </Link>
                 </td>
                 <td className="p-4 text-muted-foreground">{p.category.name}</td>
-                <td className="p-4 text-right tabular-nums">{formatPrice(p.price)}</td>
+                {site.features.pricing && <td className="p-4 text-right tabular-nums">{formatPrice(p.price)}</td>}
                 <td
                   className={`p-4 text-right font-medium tabular-nums ${p.stock <= 0 ? "text-destructive" : p.stock <= p.lowStockAt ? "text-warning" : ""}`}
                 >

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { connection } from "next/server";
 import { prisma } from "@/server/db";
+import { deleteUnusedPhotos } from "@/server/media";
 
 // Unpaid orders older than this are abandoned checkouts. Razorpay payments
 // complete within minutes, so a week leaves a wide margin for late webhooks.
@@ -33,10 +34,14 @@ export async function GET(request: Request) {
     prisma.verificationToken.deleteMany({ where: { expires: { lt: now } } }),
   ]);
 
+  // A day's grace covers photos uploaded in a product form that hasn't been saved yet.
+  const unusedPhotos = await deleteUnusedPhotos(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+
   const result = {
     abandonedOrders: orders.count,
     expiredRateLimits: rateLimits.count,
     expiredTokens: tokens.count,
+    unusedPhotos,
   };
   console.info(JSON.stringify({ level: "info", message: "cron cleanup", ...result }));
   return Response.json(result);

@@ -148,6 +148,14 @@ model Product {
   // Optional .glb/.gltf for the interactive 3D viewer on the product page.
   modelUrl       String?
 
+  // Set when the product was imported from a MakerWorld link.
+  sourceUrl          String?
+  sourceModelId      String?   @unique
+  sourceCreator      String?
+  sourceLicense      String?
+  // When an admin confirmed we may sell prints of a model whose licence doesn't allow it by default.
+  licenseConfirmedAt DateTime?
+
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
 
@@ -173,6 +181,18 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
+}
+
+/// Product photos imported or uploaded in the admin, served at /media/<id>.webp.
+/// Kept in the database so no extra storage service is needed.
+model MediaAsset {
+  id          String @id @default(cuid())
+  data        Bytes
+  contentType String
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Address {

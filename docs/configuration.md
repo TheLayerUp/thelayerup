@@ -42,6 +42,7 @@ without it (`src/server/env.ts`).
 
 | File | What it controls |
 |---|---|
+| `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (env, optional) | Either one lets a free AI model write listings and pick photos when importing from MakerWorld, and adds Rewrite to the product form. |
 | `src/config/images.ts` | Hosts allowed for product images (also feeds `next.config.ts` `images.remotePatterns`). Add your Cloudinary host here. |
 | `src/config/india.ts` | State list for the address form |
 | `src/server/security/rate-limit.ts` → `RULES` | Rate-limit budgets |

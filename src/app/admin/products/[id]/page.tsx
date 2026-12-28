@@ -1,9 +1,14 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/server/db";
 import { requireAdmin } from "@/server/session";
+import { needsPermission } from "@/server/services/product-import";
+import { aiEnabled } from "@/server/ai/product-copy";
+import { licenseLabel } from "@/lib/makerworld";
 import ProductForm, { type ProductFormValues } from "@/components/admin/ProductForm";
 
 export const metadata = { title: "Edit product" };
+// Rewriting a listing with AI can take a while.
+export const maxDuration = 60;
 
 // Handles both /admin/products/new and /admin/products/<id>.
 export default async function EditProduct({ params }: PageProps<"/admin/products/[id]">) {
@@ -61,13 +66,22 @@ export default async function EditProduct({ params }: PageProps<"/admin/products
       modelUrl: p.modelUrl ?? "",
       isActive: p.isActive,
       isFeatured: p.isFeatured,
+      ...(p.sourceUrl &&
+        p.sourceLicense && {
+          source: {
+            url: p.sourceUrl,
+            creator: p.sourceCreator,
+            license: licenseLabel(p.sourceLicense),
+            needsPermission: needsPermission(p),
+          },
+        }),
     };
   }
 
   return (
     <div className="max-w-4xl">
       <h1 className="mb-6 text-3xl font-bold">{initial.id ? `Edit ${initial.name}` : "New product"}</h1>
-      <ProductForm initial={initial} categories={categories} />
+      <ProductForm initial={initial} categories={categories} canRewrite={aiEnabled()} />
     </div>
   );
 }

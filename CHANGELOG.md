@@ -6,6 +6,12 @@ versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Add products by pasting MakerWorld links in Admin → Products: photos, name, description, category,
+  material and weight are filled in. A free AI model writes the listing when
+  `GEMINI_API_KEY` or `OPENROUTER_API_KEY` is set.
+- Photo uploads in the product form, stored in the database (`MediaAsset`) and served from `/media/`.
+- Models whose licence doesn't allow selling prints stay hidden until an admin confirms permission;
+  CC BY models credit the designer on the product page.
 - `vercel.json`: functions run in Singapore (`sin1`) next to the Neon database (Neon has no India region); daily cleanup cron.
 - `/api/cron/cleanup` (protected by `CRON_SECRET`): removes abandoned `PENDING` orders older than
   7 days, expired rate-limit rows and expired reset tokens.

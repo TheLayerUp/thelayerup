@@ -56,7 +56,7 @@ flowchart LR
 
    This creates categories, the two coupons and your admin user. Sample products are skipped on
    non-local databases (`SEED_SAMPLE_PRODUCTS=true` to include them).
-3. Sign in, add real products in `/admin/products`.
+3. Sign in, add real products in `/admin/products` by pasting MakerWorld links (see [adding-products.md](adding-products.md)).
 4. Check `https://thelayerup.in/api/health` returns `{"status":"ok"}`.
 5. Run the [manual release checklist](testing.md#manual-release-checklist).
 
