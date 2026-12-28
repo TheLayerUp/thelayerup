@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Boxes, Heart, Leaf, ShieldCheck, Truck } from "lucide-react";
+import { Boxes, Heart, Leaf, ShieldCheck, Truck } from "lucide-react";
 import { reels } from "@/config/showcase";
 import { site } from "@/config/site";
 import { videoPoster } from "@/lib/media";
@@ -19,29 +19,24 @@ const trust: { icon: typeof Truck; title: Key; sub: Key }[] = [
   { icon: Heart, title: "trust.india", sub: "trust.indiaSub" },
 ];
 
-/** Five quick reassurances under the hero: a swipeable row on phones, one strip on desktop. */
-function TrustStrip() {
+/** Five quick reassurances under the hero. */
+export function TrustList() {
   return (
-    <div className="relative mx-auto max-w-[1400px] lg:px-8">
-      <ul className="flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-2.5 overflow-x-auto px-5 pb-1 lg:grid lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-border lg:overflow-visible lg:rounded-2xl lg:border lg:border-border lg:bg-surface/70 lg:px-0 lg:py-5 lg:backdrop-blur [&::-webkit-scrollbar]:hidden">
-        {trust.map(({ icon: Icon, title, sub }) => (
-          <li
-            key={title}
-            className="flex shrink-0 snap-start items-center gap-3 rounded-2xl border border-border bg-surface/70 px-4 py-3 lg:justify-center lg:rounded-none lg:border-0 lg:bg-transparent lg:px-4 lg:py-0"
-          >
-            <Icon className="h-6 w-6 shrink-0 text-foreground/80 lg:h-7 lg:w-7" strokeWidth={1.6} />
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold whitespace-nowrap">
-                <T k={title} />
-              </span>
-              <span className="block text-xs whitespace-nowrap text-muted-foreground">
-                <T k={sub} />
-              </span>
+    <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      {trust.map(({ icon: Icon, title, sub }) => (
+        <li key={title} className="flex items-start gap-3">
+          <Icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.4} aria-hidden />
+          <span className="leading-snug">
+            <span className="block font-medium">
+              <T k={title} />
             </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+            <span className="block text-sm text-muted-foreground">
+              <T k={sub} />
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -83,72 +78,52 @@ export default function HeroSection({
     : productTiles;
 
   return (
-    <section className="relative -mt-[4.375rem] overflow-hidden pt-[4.375rem] pb-8 sm:-mt-[4.875rem] sm:pt-[4.875rem] lg:pb-12">
-      {/* Print-bed dot grid, fading out towards the edges */}
-      <div className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]" />
-
-      <div className="relative mx-auto max-w-[1400px] lg:grid lg:min-h-[620px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-6 lg:px-8 2xl:min-h-[680px]">
-        {/* Headline */}
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 pt-10 pb-10 text-center sm:pt-16 lg:mx-0 lg:items-start lg:px-0 lg:pt-12 lg:pb-6 lg:text-left">
-          <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur lg:hidden">
-            <span className="animate-blink h-1.5 w-1.5 rounded-full bg-success" />
-            <T k="hero.badge" />
-          </span>
-          {/* Handwritten aside (desktop) */}
-          <p className="animate-rise hidden max-w-[15rem] origin-left -rotate-[5deg] font-hand text-[1.7rem] leading-none font-medium text-muted-foreground lg:block">
-            <T k="hero.eyebrow" />
-          </p>
-
-          <h1 className="hero-title animate-rise mt-6 text-[clamp(2.6rem,10.5vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.045em] [animation-delay:60ms] lg:mt-6 lg:text-[clamp(3.25rem,4.9vw,5rem)]">
-            <T k="hero.h1a" /> <br className="hidden lg:block" />
-            <span className="text-primary">
-              <T k="hero.h1b" />
-            </span>{" "}
-            <T k="hero.h1c" />
+    <section className="overflow-x-clip">
+      <div className="mx-auto max-w-[1440px] px-5 pt-12 sm:px-8 sm:pt-16 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:pt-12 xl:px-16">
+        <div>
+          <h1 className="hero-title font-normal">
+            <T k="hero.h1a" /> <T k="hero.h1b" /> <T k="hero.h1c" />
           </h1>
-
-          <p className="animate-rise mt-5 max-w-md text-base leading-relaxed text-balance text-muted-foreground [animation-delay:120ms] sm:text-lg">
+          <p className="mt-6 max-w-[27rem] text-lg leading-relaxed text-balance text-muted-foreground">
             <T k="hero.sub" />
           </p>
-
-          <div className="animate-rise mt-8 flex w-full flex-col gap-3 [animation-delay:180ms] sm:w-auto sm:flex-row">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href="/products"
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-7 text-[15px] font-semibold text-background shadow-[0_10px_30px_-10px_rgb(var(--foreground)/0.6)] transition-transform active:scale-[0.98] sm:h-13 sm:hover:-translate-y-0.5 lg:bg-primary lg:text-primary-foreground lg:shadow-[0_12px_30px_-10px_rgb(var(--primary)/0.7)]"
+              className="inline-flex h-13 items-center justify-center rounded-full bg-foreground px-8 font-medium whitespace-nowrap text-background transition-opacity hover:opacity-85 active:opacity-75 lg:px-6 xl:px-8"
             >
               <T k="hero.shop" />
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/customize"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface px-7 text-[15px] font-semibold transition-colors hover:border-foreground sm:h-13"
+              className="inline-flex h-13 items-center justify-center rounded-full border border-foreground/25 px-8 font-medium whitespace-nowrap transition-colors hover:border-foreground active:bg-surface lg:px-6 xl:px-8"
             >
-              <Boxes className="h-4 w-4" strokeWidth={1.8} />
               <T k="nav.design" />
             </Link>
           </div>
-
-          <div className="animate-rise mt-6 flex flex-col items-center gap-2 [animation-delay:240ms] lg:items-start">
-            <p className="text-xs text-muted-foreground lg:text-sm">
+          <div className="mt-9 space-y-1 text-sm text-muted-foreground">
+            <p>
               <T k={site.features.pricing ? "hero.note" : "hero.noteChat"} />
+            </p>
+            <p className="lg:hidden">
+              <T k="hero.badge" />
+            </p>
+            <p className="hidden lg:block">
+              <T k="hero.eyebrow" />
             </p>
           </div>
         </div>
 
-        {/* Desktop: carousel with the centre clip in focus */}
+        {/* Desktop: a filmstrip that starts beside the text and runs off the right edge of the page */}
         {deskTiles.length > 0 && (
-          <div className="animate-rise relative hidden [animation-delay:120ms] lg:block">
+          <div className="hero-bleed hidden lg:block">
             <ReelCarousel tiles={deskTiles} />
           </div>
         )}
       </div>
 
-      {/* Phones & tablets: a gently drifting strip */}
+      {/* Phones & tablets: a strip to swipe through */}
       {deskTiles.length > 0 && <ReelStrip tiles={deskTiles} />}
-
-      <div className="lg:mt-6">
-        <TrustStrip />
-      </div>
     </section>
   );
 }

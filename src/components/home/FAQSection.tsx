@@ -46,30 +46,35 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-20 lg:py-32">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-8">
-        <div>
-          <SectionHeading index="05" eyebrow="FAQ" title="Good questions" />
-          <p className="-mt-6 text-muted-foreground">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 xl:px-16">
+        <div className="mb-10">
+          <SectionHeading label="FAQ" title="Good questions" />
+          <p className="-mt-4 max-w-sm leading-relaxed text-muted-foreground lg:-mt-8">
             Something else on your mind?{" "}
-            <Link href="/about#contact" className="font-semibold text-foreground underline-offset-4 hover:underline">
+            <Link
+              href="/about#contact"
+              className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-primary"
+            >
               Get in touch
             </Link>{" "}
             or message us on WhatsApp.
           </p>
         </div>
 
-        <div className="divide-y divide-border border-y border-border">
+        <div className="border-t border-border">
           {faqs.map((item) => (
-            <details key={item.q} className="group py-2 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-semibold transition-colors hover:text-primary-strong">
+            <details key={item.q} className="group border-b border-border">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-xl leading-tight tracking-[-0.01em] sm:text-2xl">
                 {item.q}
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border transition-all group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground">
-                  <Plus className="h-4 w-4" />
-                </span>
+                <Plus
+                  className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-45"
+                  strokeWidth={1.4}
+                  aria-hidden
+                />
               </summary>
-              <p className="max-w-2xl pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
+              <p className="max-w-[62ch] pb-7 leading-relaxed text-pretty text-muted-foreground">{item.a}</p>
             </details>
           ))}
         </div>

@@ -1,4 +1,4 @@
-// Instagram clips shown as the floating "windows" in the homepage hero.
+// Instagram clips shown in the homepage hero.
 //
 // To add one:
 //   1. Put the original reel (MOV/MP4, any size) in media-src/reels/ (git-ignored, never deployed).
@@ -41,9 +41,24 @@ const reel = (slug: string, caption: string, product?: string, instagram: string
 });
 
 export const reels: Reel[] = [
+  reel("wavy-clock", "Wavy Clock", "wavy-clock"),
   reel("swirl-lamp", "Swirl Lamp", "swirl-lamp"),
   reel("one-piece-coasters", "One Piece Coasters", "one-piece-coasters"),
   reel("gopuram-glow", "Gopuram Glow", "gopuram-glow"),
-  reel("wavy-clock", "Wavy Clock", "wavy-clock"),
   reel("name-sign", "Name Sign", "name-sign"),
 ];
+
+/**
+ * Photo on each "Shop by category" card, by category slug. An image set on the
+ * category itself wins; a slug missing here shows a text-only card.
+ */
+export const categoryCovers: Record<string, { src: string; position: string; zoom?: number } | undefined> = {
+  lamps: { src: "/images/home/lamp.webp", position: "50% 55%" },
+  planters: { src: "/images/products/fractured-cup.webp", position: "center" },
+  "desk-tech": { src: "/images/home/clock.webp", position: "50% 60%" },
+  keychains: { src: "/images/products/daisy-keychain.webp", position: "85% 62%", zoom: 1.6 },
+  "wall-art": { src: "/images/products/goku-wall-art.webp", position: "50% 20%" },
+  gifts: { src: "/images/home/coaster.webp", position: "50% 50%" },
+  figures: { src: "/images/products/mini-articulated-shark.webp", position: "center" },
+  "resin-art": { src: "/images/resin-art/decor/ocean-wave-art-panel-1.jpg", position: "50% 45%" },
+};

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -21,12 +21,23 @@ export type ReelTile = {
 
 type NetworkInfo = { saveData?: boolean; effectiveType?: string };
 
-/** How long the centre clip stays in focus before the carousel moves on. */
+/** How long the leading clip stays in focus before the carousel moves on. */
 const AUTO_MS = 4500;
-/** Distance between card centres, as a fraction of the card width. */
-const STEP = 0.96;
-/** Cards this far from the centre (or more) are hidden, so the loop can wrap out of sight. */
-const VISIBLE = 2.4;
+/** The clips waiting to the right are this much smaller than the leading one. */
+const REST_SCALE = 0.78;
+/** Space between cards, as a fraction of the leading card's width. */
+const GAP = 0.05;
+/** Cards from this position on sit past the page edge, where the loop can wrap out of sight. */
+const VISIBLE = 4;
+
+/** Left edge and size of a card, `p` steps from the lead. Positions are in card widths. */
+function place(p: number) {
+  const t = Math.min(Math.max(p, 0), 1);
+  return {
+    x: p <= 1 ? p * (1 + GAP) : 1 + GAP + (p - 1) * (REST_SCALE + GAP),
+    scale: 1 - t * (1 - REST_SCALE),
+  };
+}
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -73,20 +84,10 @@ function CardVideo({ src, poster, play }: { src: string; poster: string; play: b
   );
 }
 
-/** Hand-drawn arrow pointing from a sticky note towards its card. */
-function Squiggle({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 60 40" fill="none" className={className} aria-hidden>
-      <path d="M4 6c14 0 30 6 38 22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M34 26l8 3 2-9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /**
- * Desktop hero carousel: the centre clip is in focus and plays, neighbours sit
- * smaller on either side. Auto-advances, and can be dragged, swiped, clicked or
- * driven with the arrow keys. Pauses on hover, while dragging and off-screen.
+ * Desktop hero filmstrip: the leading clip is large and plays, the next ones
+ * wait smaller to its right. Auto-advances, and can be paused, dragged, swiped,
+ * clicked or driven with the arrow keys. Rests on hover, while dragging and off-screen.
  */
 export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
   const t = useT();
@@ -106,6 +107,7 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -124,17 +126,17 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
   }, []);
 
   useEffect(() => {
-    if (!inView || hovered || dragging || playerOpen || n < 2) return;
+    if (!inView || paused || hovered || dragging || playerOpen || n < 2) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setTimeout(() => setActive((a) => mod(a + 1, n)), AUTO_MS);
     return () => clearTimeout(id);
-  }, [active, inView, hovered, dragging, playerOpen, n]);
+  }, [active, inView, paused, hovered, dragging, playerOpen, n]);
 
   if (n === 0) return null;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    gesture.current = { x: e.clientX, step: (cardRef.current?.offsetWidth ?? 240) * STEP, id: e.pointerId };
+    gesture.current = { x: e.clientX, step: (cardRef.current?.offsetWidth ?? 400) * (1 + GAP), id: e.pointerId };
     moved.current = false;
   };
 
@@ -187,7 +189,10 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      // Keyboard users get the same pause as a mouse hover.
+      onFocus={(e) => e.target.matches(":focus-visible") && setHovered(true)}
+      onBlur={() => setHovered(false)}
+      className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-foreground"
     >
       <div
         onPointerDown={onPointerDown}
@@ -202,8 +207,7 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
           }
         }}
         className={cn(
-          "relative h-[calc(clamp(13rem,17vw,16.5rem)*1.25+9rem)] touch-pan-y overflow-hidden select-none",
-          "[mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]",
+          "relative h-[calc(var(--card)*1.25)] touch-pan-y overflow-hidden select-none [--card:clamp(19rem,29vw,27.5rem)]",
           dragging ? "cursor-grabbing" : "cursor-grab"
         )}
       >
@@ -211,12 +215,9 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
           let offset = mod(i - active, n);
           if (offset > n / 2) offset -= n;
           const p = offset + drag;
-          const dist = Math.abs(p);
           const focused = offset === 0;
-          const hidden = dist >= VISIBLE;
-          const scale = 1 - Math.min(dist, 2) * 0.1;
-          const opacity = hidden ? 0 : dist <= 1.2 ? 1 : 1 - (dist - 1.2) * 0.45;
-          const noteBelow = mod(i, count) % 2 === 1;
+          const hidden = p <= -1 || p >= VISIBLE;
+          const { x, scale } = place(p);
 
           return (
             <div
@@ -224,14 +225,13 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
               ref={focused ? cardRef : undefined}
               aria-hidden={!focused}
               className={cn(
-                "absolute top-1/2 left-1/2 w-[clamp(13rem,17vw,16.5rem)]",
+                "absolute bottom-0 left-0 w-[var(--card)] origin-bottom-left",
                 !dragging && "transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]",
                 hidden && "pointer-events-none"
               )}
               style={{
-                transform: `translate(-50%, -50%) translateX(calc(${p * STEP} * 100%)) scale(${scale}) rotate(${p * 1.2}deg)`,
-                opacity,
-                zIndex: 20 - Math.round(dist * 4),
+                transform: `translateX(${x * 100}%) scale(${scale})`,
+                opacity: hidden ? 0 : p < 0 ? 1 + p : 1,
               }}
             >
               <Link
@@ -239,7 +239,7 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
                 draggable={false}
                 tabIndex={focused ? 0 : -1}
                 onClick={(e) => {
-                  // A side card comes into focus first; the focused one opens.
+                  // A waiting card moves into the lead first; the leading one opens.
                   if (!focused) {
                     e.preventDefault();
                     go(offset);
@@ -248,107 +248,83 @@ export default function ReelCarousel({ tiles }: { tiles: ReelTile[] }) {
                     open(tile.play);
                   }
                 }}
-                className="group block"
+                className="block"
                 aria-label={tile.label}
               >
-                <div
-                  className={cn(
-                    "relative aspect-[4/5] overflow-hidden rounded-[1.4rem] border-[5px] border-surface bg-surface-2 transition-shadow duration-500",
-                    focused
-                      ? "shadow-[0_30px_60px_-20px_rgb(var(--foreground)/0.45)]"
-                      : "shadow-[0_16px_36px_-18px_rgb(var(--foreground)/0.35)]"
-                  )}
-                >
+                <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-surface-2">
                   {tile.video ? (
-                    <CardVideo src={tile.video} poster={tile.image} play={focused && inView && !playerOpen} />
+                    <CardVideo
+                      src={tile.video}
+                      poster={tile.image}
+                      play={focused && inView && !paused && !playerOpen}
+                    />
                   ) : (
                     <Image
                       src={tile.image}
                       alt=""
                       fill
-                      sizes="270px"
+                      sizes="440px"
                       draggable={false}
-                      priority={i < 3}
+                      loading={i < 3 ? "eager" : "lazy"}
                       className="object-cover"
                     />
                   )}
                 </div>
               </Link>
-
-              {/* Sticky note with the clip's caption */}
-              <div
-                className={cn(
-                  "pointer-events-none absolute left-1/2 flex items-center gap-1 transition-all duration-500",
-                  noteBelow ? "-bottom-16 flex-row-reverse" : "-top-16",
-                  dist < 1.4 ? "opacity-100" : "opacity-0"
-                )}
-                style={{ transform: `translateX(${noteBelow ? "-15%" : "-85%"})` }}
-                aria-hidden
-              >
-                <span
-                  className={cn(
-                    "max-w-40 rounded-sm bg-[#fbe9a6] px-3 py-1.5 font-hand text-xl leading-[1.05] font-bold text-[#3a2a12] shadow-[0_8px_18px_-8px_rgb(0_0_0/0.35)] dark:bg-[#e9d27c]",
-                    noteBelow ? "rotate-[4deg]" : "-rotate-[5deg]"
-                  )}
-                >
-                  {tile.label}
-                </span>
-                <Squiggle
-                  className={cn(
-                    "h-8 w-10 text-foreground/70",
-                    noteBelow ? "-scale-x-100 -scale-y-100" : "translate-y-3"
-                  )}
-                />
-              </div>
             </div>
           );
         })}
-
-        <p className="sr-only" aria-live="polite">
-          {cards[active]?.label}
-        </p>
       </div>
 
-      {n > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous clip"
-            className="absolute top-1/2 left-1 z-30 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/90 shadow-lg backdrop-blur transition hover:scale-105 active:scale-95"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next clip"
-            className="absolute top-1/2 right-1 z-30 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/90 shadow-lg backdrop-blur transition hover:scale-105 active:scale-95"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-
-          <div className="mt-1 flex justify-center gap-1.5">
-            {tiles.map((tile, i) => (
-              <button
-                key={tile.key}
-                type="button"
-                onClick={() => goToTile(i)}
-                aria-label={`Show ${tile.label}`}
-                aria-current={i === activeTile}
-                className="flex h-6 cursor-pointer items-center px-0.5"
-              >
-                <span
-                  className={cn(
-                    "block h-1.5 rounded-full transition-all duration-500",
-                    i === activeTile ? "w-6 bg-primary" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"
-                  )}
-                />
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <div className="mt-5 flex items-center gap-6 pr-8 xl:pr-16">
+        <p className="min-w-44 font-display text-xl" aria-live={paused ? "polite" : "off"}>
+          {cards[active]?.label}
+        </p>
+        {n > 1 && (
+          <>
+            <div className="flex">
+              {tiles.map((tile, i) => (
+                <button
+                  key={tile.key}
+                  type="button"
+                  onClick={() => goToTile(i)}
+                  aria-label={`Show ${tile.label}`}
+                  aria-current={i === activeTile}
+                  className="group flex h-8 w-8 cursor-pointer items-center px-0.5"
+                >
+                  <span
+                    className={cn(
+                      "block h-0.5 w-full transition-colors duration-300",
+                      i === activeTile ? "bg-primary" : "bg-foreground/20 group-hover:bg-foreground/50"
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-1">
+              {[
+                { label: "Previous clip", icon: ArrowLeft, onClick: () => go(-1) },
+                {
+                  label: paused ? "Play clips" : "Pause clips",
+                  icon: paused ? Play : Pause,
+                  onClick: () => setPaused((v) => !v),
+                },
+                { label: "Next clip", icon: ArrowRight, onClick: () => go(1) },
+              ].map(({ label, icon: Icon, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onClick}
+                  aria-label={label}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-surface-2"
+                >
+                  <Icon className="h-5 w-5" strokeWidth={1.5} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
       {player}
     </div>
   );

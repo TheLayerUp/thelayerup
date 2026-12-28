@@ -1,37 +1,20 @@
-import { cn } from "@/lib/utils";
-
 interface SectionHeadingProps {
-  index?: string;
-  eyebrow: string;
   title: React.ReactNode;
-  description?: string;
+  /** Plain name of the section, set quietly under the title. */
+  label: string;
   action?: React.ReactNode;
-  /** Use on dark (inverted) sections. */
-  inverted?: boolean;
 }
 
-export default function SectionHeading({ index, eyebrow, title, description, action, inverted }: SectionHeadingProps) {
+export default function SectionHeading({ title, label, action }: SectionHeadingProps) {
   return (
-    <div className="mb-12 flex flex-col gap-6 sm:mb-14 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <p
-          className={cn(
-            "flex items-center gap-3 text-xs font-semibold tracking-[0.2em] uppercase",
-            inverted ? "text-primary" : "text-primary-strong"
-          )}
-        >
-          {index && <span className="font-mono tracking-normal">{index}</span>}
-          <span className={cn("h-px w-8", inverted ? "bg-background/30" : "bg-border")} />
-          {eyebrow}
-        </p>
-        <h2 className="mt-4 text-4xl leading-[1.02] font-bold tracking-[-0.035em] sm:text-5xl lg:text-6xl">{title}</h2>
-        {description && (
-          <p className={cn("mt-4 text-lg leading-relaxed", inverted ? "opacity-70" : "text-muted-foreground")}>
-            {description}
-          </p>
-        )}
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 lg:mb-14">
+      <div>
+        <h2 className="text-[clamp(2.1rem,8vw,2.6rem)] leading-[1.05] font-normal lg:text-[clamp(2.75rem,3.7vw,3.5rem)]">
+          {title}
+        </h2>
+        <p className="mt-2 text-muted-foreground">{label}</p>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action}
     </div>
   );
 }

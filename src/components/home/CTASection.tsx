@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, FileBox, Upload } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Check } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 
 const perks = [
@@ -18,74 +17,66 @@ const specs = [
 
 export default function CTASection() {
   return (
-    <section className="overflow-x-clip py-20 sm:py-28">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
+    <section className="py-20 lg:py-32">
+      <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-20 xl:px-16">
         <div>
           <SectionHeading
-            index="03"
-            eyebrow="Custom prints"
+            label="Custom prints"
             title={
               <>
                 Got an idea?
                 <br />
-                <span className="text-gradient">We&apos;ll print it.</span>
+                We&apos;ll print it.
               </>
             }
-            description="Nameplates, prototypes, replacement parts, cosplay, corporate gifts — if it fits on our print bed, we can make it."
           />
-          <ul className="-mt-4 space-y-3">
+          <p className="max-w-xl text-lg leading-relaxed text-pretty lg:-mt-4">
+            Nameplates, prototypes, replacement parts, cosplay, corporate gifts — if it fits on our print bed, we can
+            make it.
+          </p>
+          <ul className="mt-7 max-w-xl space-y-3 text-muted-foreground">
             {perks.map((perk) => (
               <li key={perk} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <Check className="h-3 w-3" strokeWidth={3} />
-                </span>
-                <span className="text-muted-foreground">{perk}</span>
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary-strong" strokeWidth={1.6} aria-hidden />
+                {perk}
               </li>
             ))}
           </ul>
           <Link
             href="/customize#custom-print"
-            className={buttonVariants({ variant: "glow", size: "xl", className: "group mt-10" })}
+            className="mt-10 inline-flex h-13 items-center justify-center rounded-full bg-foreground px-8 font-medium whitespace-nowrap text-background transition-opacity hover:opacity-85 active:opacity-75"
           >
-            <Upload className="h-5 w-5" />
             Request a custom print
-            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
 
-        {/* Quote request mock-up */}
-        <div className="reveal relative" aria-hidden>
-          <div className="absolute -inset-6 rotate-3 rounded-[2.5rem] bg-primary/15" />
-          <div className="relative rounded-[2rem] border border-border bg-surface p-6 shadow-2xl shadow-foreground/10 sm:p-8">
-            <div className="flex items-center justify-between">
-              <p className="font-display text-lg font-bold">New quote request</p>
-              <span className="rounded-full bg-success/12 px-3 py-1 text-xs font-semibold text-success">
-                Reply in &lt; 24h
-              </span>
+        {/* A sample quote request */}
+        <div className="rounded-lg bg-surface p-6 sm:p-10">
+          <div aria-hidden>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <p className="font-display text-2xl tracking-[-0.015em]">New quote request</p>
+              <p className="text-sm text-muted-foreground">Reply in &lt; 24h</p>
             </div>
-
-            <div className="bg-layers mt-6 flex flex-col items-center rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 px-6 py-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-                <FileBox className="h-7 w-7" />
-              </div>
-              <p className="mt-4 font-semibold">desk-nameplate-v2.stl</p>
+            <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <p className="font-medium">desk-nameplate-v2.stl</p>
               <p className="text-sm text-muted-foreground">2.4 MB · 120 × 40 × 18 mm</p>
-              <div className="mt-4 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-surface-2">
-                <div className="animate-progress h-full w-full rounded-full bg-primary" />
-              </div>
             </div>
-
-            <dl className="mt-6 grid grid-cols-2 gap-3">
-              {specs.map((item) => (
-                <div key={item.label} className="rounded-2xl bg-surface-2/70 p-4">
-                  <dt className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-1 text-sm font-bold">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-4 h-0.5 bg-border">
+              <div className="animate-progress h-full bg-primary" />
+            </div>
           </div>
+
+          <dl className="mt-8">
+            {specs.map((item) => (
+              <div
+                key={item.label}
+                className="flex items-baseline justify-between gap-6 border-b border-border py-4 last:border-b-0 last:pb-0"
+              >
+                <dt className="text-muted-foreground">{item.label}</dt>
+                <dd className="text-right font-medium">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

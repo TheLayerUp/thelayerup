@@ -11,3 +11,5 @@ package-lock.json
 .dev-outbox
 tsconfig.tsbuildinfo
 .vscode
+.claude
+skills-lock.json

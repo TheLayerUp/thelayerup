@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 import { site } from "@/config/site";
 
 test.describe("storefront", () => {
-  test("home page shows categories and bestsellers @mobile", async ({ page }) => {
+  test("home page shows the hero, categories and custom prints @mobile", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /level up/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Shop by category" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Bestsellers right now" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /We'll print it/ })).toBeVisible();
   });
 
   test("catalog filters by category and search", async ({ page }) => {

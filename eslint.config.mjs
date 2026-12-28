@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     ".pglite/**",
     ".dev-outbox/**",
+    // Vendored agent skills
+    ".claude/**",
   ]),
 ]);
 

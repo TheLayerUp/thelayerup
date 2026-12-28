@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import HeroSection from "@/components/home/HeroSection";
-import Marquee from "@/components/home/Marquee";
+import { Anek_Devanagari, Anek_Latin, Anek_Tamil } from "next/font/google";
+import HeroSection, { TrustList } from "@/components/home/HeroSection";
+import ProductWords from "@/components/home/ProductWords";
 import CategorySection from "@/components/home/CategorySection";
 import HowItWorks from "@/components/home/HowItWorks";
 import CTASection from "@/components/home/CTASection";
@@ -10,6 +11,17 @@ import { getFeaturedProducts, getLiveProductSlugs } from "@/server/queries/catal
 import { reels } from "@/config/showcase";
 import { site } from "@/config/site";
 import { createPageMetadata } from "@/lib/seo";
+import "./home.css";
+
+// One type family across the store's three languages.
+const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek" });
+const anekHindi = Anek_Devanagari({
+  subsets: ["devanagari"],
+  axes: ["wdth"],
+  variable: "--font-anek-hindi",
+  preload: false,
+});
+const anekTamil = Anek_Tamil({ subsets: ["tamil"], axes: ["wdth"], variable: "--font-anek-tamil", preload: false });
 
 export const metadata: Metadata = createPageMetadata({
   title: `${site.name} | 3D Printed Products, Resin Art & Custom Prints`,
@@ -26,17 +38,17 @@ export default async function HomePage() {
   ]);
 
   return (
-    <>
+    <div className={`home ${anek.variable} ${anekHindi.variable} ${anekTamil.variable}`}>
       <HeroSection products={featured} liveReelProducts={liveReelProducts} />
-      {/* Padding gives the tilted ribbon room so its corners aren't clipped. */}
-      <div className="overflow-hidden py-6">
-        <Marquee />
-      </div>
+      <section className="mx-auto max-w-[1440px] space-y-12 px-5 pt-16 sm:px-8 lg:pt-20 xl:px-16">
+        <TrustList />
+        <ProductWords />
+      </section>
       <CategorySection />
       <HowItWorks />
       <CTASection />
       <TestimonialsSection />
       <FAQSection />
-    </>
+    </div>
   );
 }

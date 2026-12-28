@@ -1,0 +1,45 @@
+/* Hallmark · redesign: full · brand kept (orange, cream, ink, logo) · idea: "a quiet gallery wall for things we printed: cream space, one light voice, the products do the talking" · vibe: "clean, premium, warm, unhurried" · posture: Restrained (orange only on the active mark, stars and numerals) · display: Anek (Latin, Devanagari, Tamil) · body: Inter (project) · hero: text beside a filmstrip that runs off the page edge · job: buy · copy: verbatim */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, cream and restraint are common; answered with the maker's own reel stills instead of stock */
+
+.home {
+  --font-display: var(--font-anek), var(--font-anek-hindi), var(--font-anek-tamil), system-ui, sans-serif;
+}
+.home :is(h1, h2, h3, blockquote) {
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.home h3 {
+  letter-spacing: -0.01em;
+}
+.home :is(a, button, summary):focus-visible {
+  outline: 2px solid rgb(var(--foreground));
+  outline-offset: 4px;
+}
+.home .hero-title {
+  font-size: clamp(2.75rem, 12vw, 4.25rem);
+  line-height: 1;
+}
+@media (min-width: 64rem) {
+  .home .hero-title {
+    font-size: clamp(3.5rem, 5.4vw, 5.25rem);
+  }
+}
+/* Cancels the page gutter (and the centring margin on wide screens) so the clips run to the window's edge. */
+.hero-bleed {
+  margin-right: calc(-2rem - max(0px, (100vw - 1440px) / 2));
+}
+@media (min-width: 80rem) {
+  .hero-bleed {
+    margin-right: calc(-4rem - max(0px, (100vw - 1440px) / 2));
+  }
+}
+html:lang(ta) .home .hero-title {
+  font-size: clamp(2.1rem, 3.7vw, 3.5rem);
+  line-height: 1.2;
+}
+.home summary::-webkit-details-marker {
+  display: none;
+}
